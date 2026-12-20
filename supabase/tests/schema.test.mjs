@@ -1,0 +1,169 @@
+// マイグレーションと seed を PGlite(WASM 版 Postgres)に Supabase 風のスタブ
+// (auth / storage スキーマ、anon / authenticated ロール)を用意して適用し、RLS を検証する。
+// 実行: npm run test:db
+// 新しいテーブルやポリシーを追加したら、ここにも検証を追加すること。
+import { PGlite } from '@electric-sql/pglite'
+import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
+const here = (p) => fileURLToPath(new URL(p, import.meta.url))
+const migrationPath = here('../migrations/20261221000000_initial_schema.sql')
+const seedPath = here('../seed.sql')
+const db = new PGlite({ extensions: { pg_trgm } })
+
+const stub = `
+create role anon nologin; create role authenticated nologin;
+create schema extensions; create schema auth; create schema storage;
+grant usage on schema public, extensions, storage, auth to anon, authenticated;
+alter default privileges in schema public grant all on tables to anon, authenticated;
+alter default privileges in schema public grant all on functions to anon, authenticated;
+create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb not null default '{}');
+create function auth.uid() returns uuid language sql stable as $$
+  select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+create table storage.buckets (id text primary key, name text, public boolean);
+create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
+alter table storage.objects enable row level security;
+grant all on storage.objects to anon, authenticated;
+create function storage.foldername(name text) returns text[] language sql immutable as $$
+  select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
+`
+await db.exec(stub)
+await db.exec(readFileSync(migrationPath, 'utf8'))
+await db.exec(readFileSync(seedPath, 'utf8'))
+await db.exec(readFileSync(seedPath, 'utf8')) // idempotent
+console.log('✔ migration + seed (x2) applied')
+
+const A = '00000000-0000-0000-0000-00000000000a'
+const B = '00000000-0000-0000-0000-00000000000b'
+await db.exec(`insert into auth.users (id, raw_user_meta_data) values
+  ('${A}', '{"display_name":"あゆみ"}'), ('${B}', '{}')`)
+
+let failures = 0
+async function as(user, fn) {
+  await db.exec(user ? `set role authenticated; set request.jwt.claim.sub = '${user}'`
+                     : `set role anon; set request.jwt.claim.sub = ''`)
+  try { return await fn() } finally { await db.exec('reset role') }
+}
+async function expectOk(name, fn) {
+  try { await fn(); console.log('✔', name) } catch (e) { failures++; console.log('✘', name, '-', e.message) }
+}
+async function expectFail(name, fn) {
+  try { await fn(); failures++; console.log('✘', name, '- expected failure but succeeded') }
+  catch (e) { console.log('✔', name, `(${e.message})`) }
+}
+const q = (sql, p) => db.query(sql, p)
+const eq = (a, b, msg) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${msg}: ${JSON.stringify(a)} != ${JSON.stringify(b)}`) }
+
+await expectOk('profile auto-created with display_name', async () => {
+  const r = await q(`select display_name, role from public.profiles where id = $1`, [A])
+  eq(r.rows, [{ display_name: 'あゆみ', role: 'user' }], 'profile')
+})
+await expectOk('anon reads categories', () => as(null, async () => {
+  const r = await q('select count(*)::int n from public.coffee_categories'); eq(r.rows[0].n, 11, 'cats')
+}))
+await expectFail('anon cannot read tasting_notes', () => as(null, () => q('select * from public.tasting_notes')))
+await expectFail('anon cannot read profiles', () => as(null, () => q('select * from public.profiles')))
+await expectFail('user cannot change own role', () => as(A, () => q(`update public.profiles set role='admin' where id=$1`, [A])))
+await expectOk('user updates own display_name', () => as(A, async () => {
+  const r = await q(`update public.profiles set display_name='ayumi' where id=$1 returning display_name`, [A]); eq(r.rows.length, 1, 'rows')
+}))
+await expectOk('B cannot see A profile', () => as(B, async () => {
+  const r = await q(`select * from public.profiles`); eq(r.rows.length, 1, 'only own')
+}))
+
+await expectOk('A inserts tasting note (user_id defaults to auth.uid)', () => as(A, () =>
+  q(`insert into public.tasting_notes (coffee_name, country, overall_score) values ('エチオピア イルガチェフェ', 'エチオピア', 5)`)))
+await expectFail('A cannot insert note for B', () => as(A, () =>
+  q(`insert into public.tasting_notes (user_id, coffee_name) values ($1, 'x')`, [B])))
+await expectFail('score out of range rejected', () => as(A, () =>
+  q(`insert into public.tasting_notes (coffee_name, overall_score) values ('x', 6)`)))
+await expectOk('B sees no notes of A; update/delete affect 0 rows', () => as(B, async () => {
+  eq((await q('select * from public.tasting_notes')).rows.length, 0, 'select')
+  eq((await q(`update public.tasting_notes set memo='hack'`)).affectedRows, 0, 'update')
+  eq((await q(`delete from public.tasting_notes`)).affectedRows, 0, 'delete')
+}))
+await expectOk('keyword search on tasting notes uses search_text', () => as(A, async () => {
+  eq((await q(`select count(*)::int n from public.tasting_notes where search_text ilike '%イルガ%'`)).rows[0].n, 1, 'search')
+}))
+
+await expectOk('brew ratio 15g/240g = 16.0', () => as(A, async () => {
+  const r = await q(`insert into public.brewing_recipes (name, brewer, dose_g, water_g) values ('朝の一杯','hario_v60',15,240) returning id, brew_ratio`)
+  eq(r.rows[0].brew_ratio, '16.0', 'ratio')
+  await q(`insert into public.brewing_recipe_pours (recipe_id, pour_index, water_g) values ($1, 1, 40), ($1, 2, 100)`, [r.rows[0].id])
+}))
+await expectOk('B cannot see A pours', () => as(B, async () => {
+  eq((await q('select * from public.brewing_recipe_pours')).rows.length, 0, 'pours')
+}))
+await expectOk('weight loss 200g -> 170g = 15.0%', () => as(A, async () => {
+  const r = await q(`insert into public.roasting_records (bean_name, green_weight_g, roasted_weight_g) values ('ケニア',200,170) returning weight_loss_pct`)
+  eq(r.rows[0].weight_loss_pct, '15.0', 'loss')
+}))
+await expectFail('roasted weight > green weight rejected', () => as(A, () =>
+  q(`insert into public.roasting_records (bean_name, green_weight_g, roasted_weight_g) values ('x',100,120)`)))
+
+// --- content & quiz ---
+await expectFail('non-admin cannot insert article', () => as(A, () =>
+  q(`insert into public.coffee_articles (category_id, slug, title) select id, 'x', 'x' from public.coffee_categories limit 1`)))
+await db.exec(`update public.profiles set role='admin' where id='${A}'`)
+let questionId, correctId, wrongId
+await expectOk('admin creates published article, quiz question and options', () => as(A, async () => {
+  await q(`insert into public.coffee_articles (category_id, slug, title, body, status) select id, 'what-is-coffee', 'コーヒーとは', '本文', 'published' from public.coffee_categories where slug='basics'`)
+  await q(`insert into public.coffee_articles (category_id, slug, title) select id, 'draft-one', '下書き' from public.coffee_categories where slug='basics'`)
+  questionId = (await q(`insert into public.quiz_questions (category_id, difficulty, question_type, question, explanation, status)
+    select id, 'beginner', 'true_false', 'コーヒーはアカネ科の植物である', 'コーヒーノキはアカネ科コフィア属。', 'published' from public.quiz_categories where slug='basics' returning id`)).rows[0].id
+  correctId = (await q(`insert into public.quiz_options (question_id, label, is_correct, sort_order) values ($1,'○',true,1) returning id`, [questionId])).rows[0].id
+  wrongId = (await q(`insert into public.quiz_options (question_id, label, is_correct, sort_order) values ($1,'×',false,2) returning id`, [questionId])).rows[0].id
+}))
+await expectFail('second correct option rejected', () => as(A, () =>
+  q(`insert into public.quiz_options (question_id, label, is_correct, sort_order) values ($1,'?',true,3)`, [questionId])))
+await expectOk('admin reads options with is_correct via RPC', () => as(A, async () => {
+  eq((await q(`select count(*)::int n from public.admin_get_quiz_options($1)`, [questionId])).rows[0].n, 2, 'rpc')
+}))
+await expectFail('non-admin RPC admin_get_quiz_options forbidden', () => as(B, () => q(`select * from public.admin_get_quiz_options($1)`, [questionId])))
+await expectOk('anon sees only published articles', () => as(null, async () => {
+  eq((await q('select slug from public.coffee_articles')).rows, [{ slug: 'what-is-coffee' }], 'articles')
+}))
+await expectFail('anon cannot read quiz_options.is_correct', () => as(null, () => q('select is_correct from public.quiz_options')))
+await expectOk('anon reads option labels', () => as(null, async () => {
+  eq((await q('select label from public.quiz_options order by sort_order')).rows.length, 2, 'labels')
+}))
+await expectOk('anon answers without recording', () => as(null, async () => {
+  const r = await q(`select * from public.answer_quiz_question($1, $2)`, [questionId, wrongId])
+  eq(r.rows[0].is_correct, false, 'judged'); eq(r.rows[0].correct_option_id, correctId, 'correct id')
+}))
+await expectOk('B starts attempt and answer is recorded server-side', () => as(B, async () => {
+  const attempt = (await q(`insert into public.quiz_attempts (mode, total_questions) values ('random', 1) returning id`)).rows[0].id
+  const r = await q(`select * from public.answer_quiz_question($1, $2, $3)`, [questionId, correctId, attempt])
+  eq(r.rows[0].is_correct, true, 'correct')
+  eq((await q('select is_correct from public.quiz_answers')).rows, [{ is_correct: true }], 'recorded')
+  await q(`update public.quiz_attempts set completed_at = now() where id = $1`, [attempt])
+}))
+await expectFail('B cannot forge quiz_answers directly', () => as(B, () =>
+  q(`insert into public.quiz_answers (attempt_id, user_id, question_id, is_correct) select id, user_id, $1, true from public.quiz_attempts`, [questionId])))
+await expectFail('B cannot change attempt mode after creation', () => as(B, () => q(`update public.quiz_attempts set mode='category'`)))
+await expectFail('A cannot answer into B attempt', () => as(A, async () => {
+  const attempt = (await db.query(`select id from public.quiz_attempts limit 1`)).rows[0]
+  await q(`select * from public.answer_quiz_question($1, $2, $3)`, [questionId, correctId, attempt?.id ?? '00000000-0000-0000-0000-000000000000'])
+}))
+await expectOk('A (admin) cannot see B quiz_answers', () => as(A, async () => {
+  eq((await q('select * from public.quiz_answers')).rows.length, 0, 'answers')
+}))
+
+// --- storage ---
+await expectOk('A uploads into own folder', () => as(A, () =>
+  q(`insert into storage.objects (bucket_id, name) values ('user-photos', $1)`, [`${A}/note.jpg`])))
+await expectFail('B cannot upload into A folder', () => as(B, () =>
+  q(`insert into storage.objects (bucket_id, name) values ('user-photos', $1)`, [`${A}/evil.jpg`])))
+await expectOk('B cannot list A photos', () => as(B, async () => {
+  eq((await q(`select * from storage.objects`)).rows.length, 0, 'objects')
+}))
+
+// --- cascade ---
+await expectOk('deleting a user cascades personal data', async () => {
+  await db.exec(`delete from auth.users where id='${B}'`)
+  eq((await q(`select count(*)::int n from public.quiz_attempts`)).rows[0].n, 0, 'attempts')
+})
+
+console.log(failures ? `\n${failures} FAILED` : '\nALL PASSED')
+process.exit(failures ? 1 : 0)

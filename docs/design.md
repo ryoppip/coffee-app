@@ -1,0 +1,111 @@
+# HITOTOKI 設計書
+
+開発指示書(2026-12-21)に基づく設計。実装の進行に合わせて更新する。
+
+## 1. 技術構成
+
+| 領域 | 採用 | 備考 |
+| --- | --- | --- |
+| フレームワーク | Next.js 16.5(App Router, Turbopack) | `cacheComponents` / `partialPrefetching` 有効 |
+| UI | React 19.3 / Tailwind CSS v4 | デザイントークンは `src/app/globals.css` の `@theme` |
+| 言語 | TypeScript(strict) | `any` 禁止。DB 型は `src/types/database.ts` |
+| DB / 認証 / 画像 | Supabase(PostgreSQL, Auth, Storage) | `@supabase/ssr` で Cookie セッション |
+| 入力検証 | zod v4 | サーバー側(Server Action)で必ず検証 |
+| ホスティング | Vercel | 環境変数は Vercel 側で設定 |
+
+### Next.js 16 で注意する点
+
+- `middleware.ts` は `proxy.ts` に名称変更済み。セッション更新とログイン必須ページの振り分けは `src/proxy.ts`。
+- Cache Components 有効時、`cookies()` / `searchParams` を読むコンポーネントは `<Suspense>` の内側に置く。
+  ページの外枠は静的に事前描画され、ログイン状態に依存する部分だけがストリーミングされる。
+- `error.tsx` の props は `{ error: unknown, retry }`。
+
+## 2. ディレクトリ構成
+
+```
+src/
+  app/
+    (auth)/            ログイン・新規登録と認証 Server Action
+    auth/callback/     確認メールのリンク先(コード交換)
+    learn/             学ぶ(図鑑・コース)        … PHASE 2
+    quiz/              クイズ                      … PHASE 3
+    cafes/             カフェ・ロースター検索      … PHASE 4
+    mypage/            マイページ・記録            … PHASE 5–6
+      tasting/ recipes/ roasting/   (PHASE 5 で追加)
+    admin/             コンテンツ管理画面(管理者のみ。PHASE 2 以降)
+  components/
+    ui/                再利用する UI 部品(Button, FormField, Notice など)
+    layout/            ヘッダー・下部ナビ・フッター
+    brand/             ロゴ
+    home/ learn/ ...   機能ごとのコンポーネント
+  lib/
+    supabase/          クライアント生成・環境変数・proxy 用セッション更新
+    auth/              DAL(getCurrentUser / requireUser)、エラーメッセージ
+    validation/        zod スキーマ
+    navigation.ts      ナビゲーション定義
+  types/database.ts    DB 型定義
+supabase/
+  migrations/          スキーマ(SQL)
+  seed.sql             初期データ
+  tests/               PGlite によるスキーマ・RLS テスト
+```
+
+## 3. データベース設計
+
+全テーブルを `supabase/migrations/20261221000000_initial_schema.sql` で定義済み。
+全テーブルに主キー・外部キー・`created_at` / `updated_at`(更新トリガー)を設定し、RLS を有効化している。
+
+### テーブル一覧
+
+| 区分 | テーブル | 内容 |
+| --- | --- | --- |
+| ユーザー | `profiles` | 表示名・自己紹介・`role`(user / admin)。サインアップ時にトリガーで作成 |
+| 図鑑 | `coffee_categories` | 11カテゴリ |
+| | `coffee_articles` | 記事(Markdown 本文、level 1–5、tags、典拠 `sources`、`search_text` に部分一致索引) |
+| | `coffee_article_relations` | 編集者が選ぶ関連記事 |
+| コース | `coffee_courses` / `coffee_lessons` | テーマ・レベル・推奨順序、レッスン順序 |
+| 学習記録 | `user_lesson_progress` | レッスン進捗(`last_viewed_at` で「前回の続き」) |
+| | `user_learned_articles` / `user_favorite_articles` | 学習済み・お気に入り |
+| クイズ | `quiz_categories` / `quiz_questions` / `quiz_options` | 4択・○×、難易度3段階 |
+| | `quiz_attempts` / `quiz_answers` | 挑戦と回答(正答率・苦手分析の元データ) |
+| 店舗 | `cafes` / `user_favorite_cafes` | 4県限定。取得元 `source_name` 必須、`is_sample` でサンプルを区別 |
+| 記録 | `tasting_notes` | 5段階評価7項目、写真、キーワード検索 |
+| | `brewing_recipes` / `brewing_recipe_pours` | 抽出比率 `brew_ratio` を自動計算、注湯ごとの湯量は子テーブル |
+| | `green_beans` | 豆ごとの記録管理(将来の仕入れ・在庫管理の起点) |
+| | `roasting_records` / `roasting_curve_points` | 重量減少率 `weight_loss_pct` を自動計算、焙煎曲線用の時系列 |
+
+### 自動計算(生成列)
+
+- 抽出比率:`brew_ratio = round(water_g / dose_g, 1)`(15g・240g → 16.0 → 「1:16」と表示)
+- 重量減少率:`weight_loss_pct = round((焙煎前 − 焙煎後) ÷ 焙煎前 × 100, 1)`
+
+### セキュリティ(RLS)
+
+- 公開コンテンツ:公開済み(`status = 'published'`)は誰でも閲覧可。追加・更新・削除は管理者のみ。
+- 個人記録:本人(`auth.uid() = user_id`)のみ閲覧・操作可。匿名ロールには権限自体を付与しない。
+- `profiles.role` は列権限で本人による変更を禁止。
+- クイズの正解 `quiz_options.is_correct` は列権限で閲覧不可。判定と記録は
+  `answer_quiz_question()`(security definer)経由のみで、回答の改ざんを防ぐ。
+- ストレージ:`user-photos`(非公開、`<user_id>/` 配下のみ本人が操作)、`content-images`(公開、管理者のみ書き込み)。
+
+検証は `npm run test:db`(PGlite 上でマイグレーションを適用し、35 項目の RLS 等を確認)。
+
+### 将来の拡張
+
+指示書 10 章の機能は、次のようにテーブルを追加する想定(既存テーブルの変更は最小限):
+
+- 生豆の仕入れ・在庫:`green_bean_purchases`, `inventory_movements`(`green_beans` に紐づけ)
+- 商品・販売:`products`, `market_events`(マルシェ出店), `sales`
+- 焙煎グラフ:`roasting_curve_points` を描画するだけで追加可能
+- AI 学習サポート・レシピ提案:記録テーブルを入力として利用(OpenAI API はサーバー側のみで呼ぶ)
+
+## 4. フェーズ計画
+
+| フェーズ | 内容 | 状態 |
+| --- | --- | --- |
+| PHASE 1 | 基盤:DB 設計、Supabase 接続、認証、共通レイアウト、ブランドデザイン、ホーム | 完了 |
+| PHASE 2 | 図鑑・カテゴリ・検索・記事詳細・学習コース・進捗・管理画面(記事) | 未着手 |
+| PHASE 3 | クイズ | 未着手 |
+| PHASE 4 | カフェ・ロースター検索 | 未着手 |
+| PHASE 5 | テイスティングノート・抽出レシピ・焙煎ラボ | 未着手 |
+| PHASE 6 | マイページ統合・品質確認 | 未着手 |
