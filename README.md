@@ -1,0 +1,89 @@
+# HITOTOKI(ひととき)
+
+> 一杯の珈琲が、人生を変える一瞬になる。
+> Coffee, a moment to remember.
+
+珈琲を学び、味わいを記録し、焙煎と抽出を探求するための Web アプリケーションです。
+
+- 技術構成:Next.js 16(App Router)/ React 19 / TypeScript / Tailwind CSS v4 / Supabase
+- 設計・フェーズ計画:[docs/design.md](docs/design.md)
+
+## 環境構築
+
+### 1. 必要なもの
+
+- Node.js 20.9 以上(開発は Node.js 24 で確認)
+- Supabase のプロジェクト(無料プランで可)
+
+### 2. 依存パッケージのインストール
+
+```bash
+npm install
+```
+
+### 3. Supabase の準備
+
+1. [Supabase](https://supabase.com/dashboard) でプロジェクトを作成します。
+2. **SQL Editor** で次の2つを順に実行します。
+   - `supabase/migrations/20261221000000_initial_schema.sql`(テーブル・RLS・ストレージ)
+   - `supabase/seed.sql`(初期データ)
+   - Supabase CLI を使う場合は `supabase link` のあと `supabase db push` でも適用できます。
+3. **Authentication > URL Configuration** で次を設定します。
+   - Site URL:`http://localhost:3000`(本番では Vercel の URL)
+   - Redirect URLs:`http://localhost:3000/auth/callback` と、本番の `https://<ドメイン>/auth/callback`
+4. **Project Settings > API Keys** から Project URL と Publishable key を控えます。
+
+### 4. 環境変数
+
+`.env.example` をコピーして `.env.local` を作り、値を設定します(`.env.local` はコミットされません)。
+
+```bash
+cp .env.example .env.local
+```
+
+| 変数 | 内容 |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase の Project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key(旧形式の anon key なら `NEXT_PUBLIC_SUPABASE_ANON_KEY`) |
+| `NEXT_PUBLIC_SITE_URL` | サイトの URL(確認メールのリンク先に使用) |
+
+環境変数が未設定でも公開ページは表示できます(ログイン・登録画面に案内が表示されます)。
+
+### 5. 起動
+
+```bash
+npm run dev
+```
+
+http://localhost:3000 を開きます。
+
+### 管理者にする
+
+記事などのコンテンツ編集は `role = 'admin'` のユーザーだけが行えます。SQL Editor で設定します。
+
+```sql
+update public.profiles set role = 'admin'
+where id = (select id from auth.users where email = 'you@example.com');
+```
+
+## コマンド
+
+| コマンド | 内容 |
+| --- | --- |
+| `npm run dev` | 開発サーバー |
+| `npm run build` | 本番ビルド |
+| `npm run start` | 本番サーバー(ビルド後) |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | ルート型生成 + TypeScript の型チェック |
+| `npm run test:db` | マイグレーションと RLS のテスト(PGlite 上で実行。Supabase 不要) |
+
+## デプロイ(Vercel)
+
+1. Vercel で GitHub リポジトリをインポートします。
+2. 上記の環境変数を Vercel の Environment Variables に設定します(`NEXT_PUBLIC_SITE_URL` は本番 URL)。
+3. Supabase の Redirect URLs に本番の `/auth/callback` を追加します。
+
+## 写真について
+
+ホームのビジュアルは現在 CSS で描いた珈琲のイラストです(`src/components/home/hero-visual.tsx`)。
+写真素材を用意したら `public/images/` に置き、`next/image` で差し替えてください。

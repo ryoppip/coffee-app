@@ -1,0 +1,101 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { logout } from "@/app/(auth)/actions";
+import { Button } from "@/components/ui/button";
+import { Container } from "@/components/ui/container";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { LoadingState } from "@/components/ui/spinner";
+import { getCurrentProfile, requireUser } from "@/lib/auth/dal";
+import { ProfileForm } from "./profile-form";
+
+export const metadata: Metadata = { title: "マイページ" };
+
+export default function MyPage() {
+  return (
+    <Container className="py-14 md:py-20">
+      <Suspense fallback={<LoadingState label="マイページを読み込んでいます" />}>
+        <MyPageContent />
+      </Suspense>
+    </Container>
+  );
+}
+
+/** これから追加される記録機能(実装済みになったら各ページへのリンクに置き換える) */
+const UPCOMING = [
+  { title: "学習の進み具合", en: "Progress", body: "コースの達成率や、前回の続きをここから確認できるようになります。" },
+  { title: "クイズの記録", en: "Quiz", body: "正答率や苦手なカテゴリの振り返りを表示します。" },
+  { title: "お気に入り", en: "Favorites", body: "保存した記事やお店をまとめて見られるようになります。" },
+  { title: "テイスティングノート", en: "Tasting notes", body: "飲んだ珈琲の香りや味わいを5段階で記録します。" },
+  { title: "抽出レシピ", en: "Brewing recipes", body: "粉量・湯量・湯温を残し、理想の一杯を探ります。" },
+  { title: "焙煎ラボ", en: "Roasting lab", body: "焙煎の条件と結果を積み重ね、自分の焙煎を育てます。" },
+] as const;
+
+async function MyPageContent() {
+  const user = await requireUser("/mypage");
+  const profile = await getCurrentProfile();
+  const displayName = profile?.display_name || "珈琲好きのあなた";
+  const joined = profile
+    ? new Intl.DateTimeFormat("ja-JP", { year: "numeric", month: "long", day: "numeric" }).format(
+        new Date(profile.created_at),
+      )
+    : null;
+
+  return (
+    <div className="flex flex-col gap-16 md:gap-20">
+      <section className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <SectionHeading
+          as="h1"
+          eyebrow="My page"
+          title={`${displayName}さんの、ひととき`}
+          description="学んだこと、味わったこと、試したこと。積み重ねた時間が、ここに残っていきます。"
+        />
+        <form action={logout}>
+          <Button type="submit" variant="ghost" className="px-0 text-sm">
+            ログアウト
+          </Button>
+        </form>
+      </section>
+
+      <section aria-labelledby="records-heading" className="flex flex-col gap-8">
+        <h2 id="records-heading" className="heading-serif text-xl text-coffee">
+          あなたの記録
+        </h2>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {UPCOMING.map((item) => (
+            <li key={item.title} className="flex flex-col gap-2 rounded-card border border-line bg-paper p-6">
+              <div className="flex items-center justify-between gap-3">
+                <p className="eyebrow text-sm">{item.en}</p>
+                <span className="rounded-full bg-cream px-3 py-0.5 text-[0.7rem] tracking-[0.12em] text-ink-muted">
+                  準備中
+                </span>
+              </div>
+              <h3 className="heading-serif text-lg text-coffee">{item.title}</h3>
+              <p className="text-sm leading-relaxed text-ink-muted">{item.body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="profile-heading" className="grid gap-10 md:grid-cols-[1fr_1.4fr] md:gap-16">
+        <div className="flex flex-col gap-4">
+          <h2 id="profile-heading" className="heading-serif text-xl text-coffee">
+            プロフィール
+          </h2>
+          <dl className="flex flex-col gap-3 text-sm">
+            <div>
+              <dt className="text-ink-muted">メールアドレス</dt>
+              <dd className="break-all">{user.email ?? "—"}</dd>
+            </div>
+            {joined ? (
+              <div>
+                <dt className="text-ink-muted">はじめた日</dt>
+                <dd>{joined}</dd>
+              </div>
+            ) : null}
+          </dl>
+        </div>
+        <ProfileForm displayName={profile?.display_name ?? ""} bio={profile?.bio ?? ""} />
+      </section>
+    </div>
+  );
+}

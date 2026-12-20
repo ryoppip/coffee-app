@@ -2,19 +2,38 @@
 
 このファイルは、このリポジトリで作業する Claude Code 向けのガイドです。
 
+@AGENTS.md
+
 ## プロジェクト概要
 
-coffee-app — コーヒーに関するアプリケーション。
-
-<!-- 技術スタック・ディレクトリ構成・主要コマンドが決まったら以下に追記する -->
+HITOTOKI(ひととき)— 珈琲の学習・記録・探求のための Web アプリ。
+ブランドコピー「一杯の珈琲が、人生を変える一瞬になる。」
+設計・DB・フェーズ計画は [docs/design.md](docs/design.md)、環境構築は [README.md](README.md)。
 
 ## 技術スタック
 
-- (未定)
+- Next.js 16.5(App Router, Cache Components 有効)/ React 19 / TypeScript strict / Tailwind CSS v4
+- Supabase(PostgreSQL, Auth, Storage)/ `@supabase/ssr` / zod v4
+- デプロイ先:Vercel
 
 ## 開発コマンド
 
-- (未定:ビルド・テスト・起動コマンドが決まったら記載)
+- `npm run dev` / `npm run build` / `npm run lint` / `npm run typecheck`
+- `npm run test:db` — マイグレーションと RLS を PGlite で検証(Supabase 不要)
+
+## 実装ルール
+
+- Next.js 16 は学習データと API が異なる。書く前に `node_modules/next/dist/docs/` の該当ページを読む
+  (例:`middleware` → `proxy`、`error.tsx` は `{ error: unknown, retry }`)。
+- `cookies()` / `searchParams` を読むコンポーネントは `<Suspense>` の内側に置く。
+- 認証は `src/lib/auth/dal.ts`(`getCurrentUser` / `requireUser`)を使う。Server Action 内でも必ず本人確認する。
+- DB を変更するときは `supabase/migrations/` に新しい SQL を追加し、`src/types/database.ts` と
+  `supabase/tests/schema.test.mjs` も更新する。RLS は必ず設定する。
+- `any` は使わない。秘密情報は環境変数のみ(`.env.local`、コミットしない)。
+- デザインは `globals.css` の `@theme` のトークン(ivory / coffee / beige / olive / ink)だけを使う。
+  余白を広く、装飾と影は控えめに。UI の文言はブランドの語り口(穏やかで丁寧)に揃える。
+- 機能しないボタンやリンクを残さない。未実装の機能は「準備中」と明示し、完成したと報告しない。
+- 実在店舗の情報・営業時間を捏造しない(`cafes.source_name` に取得元を必ず記録)。
 
 ## Git 運用ルール
 
