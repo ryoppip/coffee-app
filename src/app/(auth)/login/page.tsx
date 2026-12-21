@@ -10,7 +10,10 @@ import { LoginForm } from "./login-form";
 export const metadata: Metadata = { title: "ログイン" };
 
 const CALLBACK_ERRORS: Record<string, string> = {
-  auth_callback: "メール確認リンクが無効か、有効期限が切れています。もう一度ログインするか、新規登録をやり直してください。",
+  auth_callback:
+    "メール確認を完了できませんでした。登録したときと同じブラウザでリンクを開いたかご確認のうえ、ログインをお試しください。",
+  link_expired:
+    "確認リンクの有効期限が切れているか、すでに使われています。メールアドレスの確認が済んでいれば、そのままログインできます。",
 };
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {

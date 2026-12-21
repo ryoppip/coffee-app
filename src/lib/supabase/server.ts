@@ -2,6 +2,7 @@ import "server-only";
 
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import type { Database } from "@/types/database";
 import { getSupabaseEnv } from "./env";
 
@@ -16,6 +17,9 @@ export async function createSupabaseServerClient(): Promise<ServerSupabaseClient
   // 環境変数の有無にかかわらず先に Cookie を読み、常にリクエスト時に描画されるようにする
   // (ビルド時に未ログイン状態が静的に焼き込まれるのを防ぐ)
   const cookieStore = await cookies();
+  // Supabase Auth はセッションの有効期限確認で Date.now() を読む。Partial Prefetching では
+  // cookies() だけでは先読み時に実行されうるため、connection() で「リクエスト時のみ」と明示する。
+  await connection();
   const env = getSupabaseEnv();
   if (!env) return null;
 
