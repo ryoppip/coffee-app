@@ -32,6 +32,12 @@ npm install
    - Site URL:`http://localhost:3000`(本番では Vercel の URL)
    - Redirect URLs:`http://localhost:3000/auth/callback` と、本番の `https://<ドメイン>/auth/callback`
 4. **Project Settings > API Keys** から Project URL と Publishable key を控えます。
+5. (開発中のみ)Supabase の標準メール送信は1時間に数通までで、届かないこともあります。
+   開発中は **Authentication > Sign In / Providers > Email** の **Confirm email** をオフにすると、
+   登録後すぐにログインできます。
+
+> **本番公開前に必ず:** Confirm email をオンに戻し、**Authentication > Emails > SMTP Settings** で
+> Resend などの独自 SMTP を設定してください(標準の送信は本番利用を想定していません)。
 
 ### 4. 環境変数
 
