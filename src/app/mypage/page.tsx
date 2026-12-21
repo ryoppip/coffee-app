@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { logout } from "@/app/(auth)/actions";
 import { Button } from "@/components/ui/button";
@@ -20,15 +21,15 @@ export default function MyPage() {
   );
 }
 
-/** これから追加される記録機能(実装済みになったら各ページへのリンクに置き換える) */
-const UPCOMING = [
-  { title: "学習の進み具合", en: "Progress", body: "コースの達成率や、前回の続きをここから確認できるようになります。" },
+/** 記録機能。href のないものは準備中(実装済みになったら href を追加する) */
+const RECORDS: readonly { title: string; en: string; body: string; href?: string }[] = [
+  { title: "学習の記録", en: "Progress", body: "コースの達成率、学習履歴、学習済みの記事を確認できます。", href: "/mypage/learning" },
   { title: "クイズの記録", en: "Quiz", body: "正答率や苦手なカテゴリの振り返りを表示します。" },
-  { title: "お気に入り", en: "Favorites", body: "保存した記事やお店をまとめて見られるようになります。" },
+  { title: "お気に入り", en: "Favorites", body: "保存した記事をまとめて見られます。お店のお気に入りは準備中です。", href: "/mypage/favorites" },
   { title: "テイスティングノート", en: "Tasting notes", body: "飲んだ珈琲の香りや味わいを5段階で記録します。" },
   { title: "抽出レシピ", en: "Brewing recipes", body: "粉量・湯量・湯温を残し、理想の一杯を探ります。" },
   { title: "焙煎ラボ", en: "Roasting lab", body: "焙煎の条件と結果を積み重ね、自分の焙煎を育てます。" },
-] as const;
+];
 
 async function MyPageContent() {
   const user = await requireUser("/mypage");
@@ -49,11 +50,18 @@ async function MyPageContent() {
           title={`${displayName}さんの、ひととき`}
           description="学んだこと、味わったこと、試したこと。積み重ねた時間が、ここに残っていきます。"
         />
-        <form action={logout}>
+        <div className="flex items-center gap-6">
+          {profile?.role === "admin" ? (
+            <Link href="/admin/articles" className="text-sm text-coffee underline underline-offset-4">
+              管理画面
+            </Link>
+          ) : null}
+          <form action={logout}>
           <Button type="submit" variant="ghost" className="px-0 text-sm">
             ログアウト
-          </Button>
-        </form>
+            </Button>
+          </form>
+        </div>
       </section>
 
       <section aria-labelledby="records-heading" className="flex flex-col gap-8">
@@ -61,18 +69,38 @@ async function MyPageContent() {
           あなたの記録
         </h2>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {UPCOMING.map((item) => (
-            <li key={item.title} className="flex flex-col gap-2 rounded-card border border-line bg-paper p-6">
-              <div className="flex items-center justify-between gap-3">
-                <p className="eyebrow text-sm">{item.en}</p>
-                <span className="rounded-full bg-cream px-3 py-0.5 text-[0.7rem] tracking-[0.12em] text-ink-muted">
-                  準備中
-                </span>
-              </div>
-              <h3 className="heading-serif text-lg text-coffee">{item.title}</h3>
-              <p className="text-sm leading-relaxed text-ink-muted">{item.body}</p>
-            </li>
-          ))}
+          {RECORDS.map((item) => {
+            const inner = (
+              <>
+                <div className="flex items-center justify-between gap-3">
+                  <p className="eyebrow text-sm">{item.en}</p>
+                  {item.href ? (
+                    <span aria-hidden="true" className="text-coffee-soft transition-transform duration-500 group-hover:translate-x-1">
+                      →
+                    </span>
+                  ) : (
+                    <span className="rounded-full bg-cream px-3 py-0.5 text-[0.7rem] tracking-[0.12em] text-ink-muted">準備中</span>
+                  )}
+                </div>
+                <h3 className="heading-serif text-lg text-coffee">{item.title}</h3>
+                <p className="text-sm leading-relaxed text-ink-muted">{item.body}</p>
+              </>
+            );
+            return (
+              <li key={item.title}>
+                {item.href ? (
+                  <Link
+                    href={item.href}
+                    className="group flex h-full flex-col gap-2 rounded-card border border-line bg-paper p-6 transition-colors duration-500 hover:border-beige-deep"
+                  >
+                    {inner}
+                  </Link>
+                ) : (
+                  <div className="flex h-full flex-col gap-2 rounded-card border border-line bg-paper/60 p-6">{inner}</div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </section>
 

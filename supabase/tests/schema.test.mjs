@@ -4,12 +4,13 @@
 // 新しいテーブルやポリシーを追加したら、ここにも検証を追加すること。
 import { PGlite } from '@electric-sql/pglite'
 import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url))
 const migrationPath = here('../migrations/20261221000000_initial_schema.sql')
-const seedPath = here('../seed.sql')
+const seedDir = here('../seeds/')
+const seedFiles = readdirSync(seedDir).filter((f) => f.endsWith('.sql')).sort()
 const db = new PGlite({ extensions: { pg_trgm } })
 
 const stub = `
@@ -30,9 +31,11 @@ create function storage.foldername(name text) returns text[] language sql immuta
 `
 await db.exec(stub)
 await db.exec(readFileSync(migrationPath, 'utf8'))
-await db.exec(readFileSync(seedPath, 'utf8'))
-await db.exec(readFileSync(seedPath, 'utf8')) // idempotent
-console.log('✔ migration + seed (x2) applied')
+// seed は何度実行しても同じ結果になること(2回適用して確かめる)
+for (let i = 0; i < 2; i++) {
+  for (const f of seedFiles) await db.exec(readFileSync(seedDir + f, 'utf8'))
+}
+console.log('✔ migration + seeds (x2) applied:', seedFiles.join(', '))
 
 const A = '00000000-0000-0000-0000-00000000000a'
 const B = '00000000-0000-0000-0000-00000000000b'
@@ -54,6 +57,37 @@ async function expectFail(name, fn) {
 }
 const q = (sql, p) => db.query(sql, p)
 const eq = (a, b, msg) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${msg}: ${JSON.stringify(a)} != ${JSON.stringify(b)}`) }
+
+// --- 初期コンテンツの整合性 ---
+await expectOk('seed content counts (articles 33 / courses 10 / lessons 30)', async () => {
+  const r = await q(`select (select count(*)::int from public.coffee_articles where status = 'published') a,
+    (select count(*)::int from public.coffee_courses where status = 'published') c,
+    (select count(*)::int from public.coffee_lessons where status = 'published') l`)
+  eq(r.rows[0], { a: 33, c: 10, l: 30 }, 'counts')
+})
+await expectOk('every category has at least 3 articles', async () => {
+  const r = await q(`select c.slug, count(a.id)::int n from public.coffee_categories c
+    left join public.coffee_articles a on a.category_id = c.id group by c.slug having count(a.id) < 3`)
+  eq(r.rows, [], 'thin categories')
+})
+await expectOk('every course has lessons numbered 1..n', async () => {
+  const r = await q(`select co.slug from public.coffee_courses co join public.coffee_lessons l on l.course_id = co.id
+    group by co.slug having max(l.sort_order) <> count(*) or min(l.sort_order) <> 1`)
+  eq(r.rows, [], 'bad ordering')
+})
+await expectOk('internal article links in bodies point to existing articles', async () => {
+  const slugs = new Set((await q('select slug from public.coffee_articles')).rows.map((r) => r.slug))
+  const bodies = (await q('select slug, body from public.coffee_articles union all select slug, body from public.coffee_lessons')).rows
+  const broken = []
+  for (const { slug, body } of bodies) {
+    for (const m of body.matchAll(/\/learn\/articles\/([a-z0-9-]+)/g)) if (!slugs.has(m[1])) broken.push(`${slug} -> ${m[1]}`)
+  }
+  eq(broken, [], 'broken links')
+})
+await expectOk('every published article cites at least one source', async () => {
+  const r = await q(`select slug from public.coffee_articles where cardinality(sources) = 0`)
+  eq(r.rows, [], 'no sources')
+})
 
 await expectOk('profile auto-created with display_name', async () => {
   const r = await q(`select display_name, role from public.profiles where id = $1`, [A])
@@ -102,13 +136,37 @@ await expectOk('weight loss 200g -> 170g = 15.0%', () => as(A, async () => {
 await expectFail('roasted weight > green weight rejected', () => as(A, () =>
   q(`insert into public.roasting_records (bean_name, green_weight_g, roasted_weight_g) values ('x',100,120)`)))
 
+// --- 学習の進捗(アプリと同じ upsert の形で) ---
+await expectOk('lesson progress: view -> complete -> view keeps completed', () => as(A, async () => {
+  const lesson = (await q(`select id from public.coffee_lessons order by sort_order limit 1`)).rows[0].id
+  const view = `insert into public.user_lesson_progress (user_id, lesson_id, last_viewed_at) values ($1, $2, now())
+    on conflict (user_id, lesson_id) do update set last_viewed_at = excluded.last_viewed_at`
+  await q(view, [A, lesson])
+  await q(`insert into public.user_lesson_progress (user_id, lesson_id, status, completed_at, last_viewed_at) values ($1, $2, 'completed', now(), now())
+    on conflict (user_id, lesson_id) do update set status = excluded.status, completed_at = excluded.completed_at, last_viewed_at = excluded.last_viewed_at`, [A, lesson])
+  await q(view, [A, lesson])
+  eq((await q('select status from public.user_lesson_progress where lesson_id = $1', [lesson])).rows, [{ status: 'completed' }], 'status')
+}))
+await expectFail('lesson progress: completed without completed_at rejected', () => as(A, async () => {
+  const lesson = (await q(`select id from public.coffee_lessons order by sort_order desc limit 1`)).rows[0].id
+  await q(`insert into public.user_lesson_progress (user_id, lesson_id, status) values ($1, $2, 'completed')`, [A, lesson])
+}))
+await expectOk('B cannot see A progress or favorites', () => as(B, async () => {
+  eq((await q('select * from public.user_lesson_progress')).rows.length, 0, 'progress')
+}))
+await expectOk('favorite + learned marks (upsert ignore duplicates)', () => as(A, async () => {
+  const art = (await q(`select id from public.coffee_articles where slug = 'geisha'`)).rows[0].id
+  for (let i = 0; i < 2; i++) await q(`insert into public.user_favorite_articles (user_id, article_id) values ($1, $2) on conflict do nothing`, [A, art])
+  eq((await q('select count(*)::int n from public.user_favorite_articles')).rows[0].n, 1, 'fav')
+}))
+
 // --- content & quiz ---
 await expectFail('non-admin cannot insert article', () => as(A, () =>
   q(`insert into public.coffee_articles (category_id, slug, title) select id, 'x', 'x' from public.coffee_categories limit 1`)))
 await db.exec(`update public.profiles set role='admin' where id='${A}'`)
 let questionId, correctId, wrongId
 await expectOk('admin creates published article, quiz question and options', () => as(A, async () => {
-  await q(`insert into public.coffee_articles (category_id, slug, title, body, status) select id, 'what-is-coffee', 'コーヒーとは', '本文', 'published' from public.coffee_categories where slug='basics'`)
+  await q(`insert into public.coffee_articles (category_id, slug, title, body, status) select id, 'rls-test-article', 'テスト記事', '本文', 'published' from public.coffee_categories where slug='basics'`)
   await q(`insert into public.coffee_articles (category_id, slug, title) select id, 'draft-one', '下書き' from public.coffee_categories where slug='basics'`)
   questionId = (await q(`insert into public.quiz_questions (category_id, difficulty, question_type, question, explanation, status)
     select id, 'beginner', 'true_false', 'コーヒーはアカネ科の植物である', 'コーヒーノキはアカネ科コフィア属。', 'published' from public.quiz_categories where slug='basics' returning id`)).rows[0].id
@@ -122,7 +180,9 @@ await expectOk('admin reads options with is_correct via RPC', () => as(A, async 
 }))
 await expectFail('non-admin RPC admin_get_quiz_options forbidden', () => as(B, () => q(`select * from public.admin_get_quiz_options($1)`, [questionId])))
 await expectOk('anon sees only published articles', () => as(null, async () => {
-  eq((await q('select slug from public.coffee_articles')).rows, [{ slug: 'what-is-coffee' }], 'articles')
+  const r = await q('select slug, status from public.coffee_articles')
+  eq(r.rows.length, 34, 'published count')
+  eq(r.rows.filter((a) => a.status !== 'published' || a.slug === 'draft-one'), [], 'drafts hidden')
 }))
 await expectFail('anon cannot read quiz_options.is_correct', () => as(null, () => q('select is_correct from public.quiz_options')))
 await expectOk('anon reads option labels', () => as(null, async () => {

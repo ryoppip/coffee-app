@@ -4,7 +4,7 @@ import type { Database } from "@/types/database";
 import { getSupabaseEnv } from "./env";
 
 /** ログインが必要なパス(この配下は未ログインならログイン画面へ) */
-const PROTECTED_PREFIXES = ["/mypage"];
+const PROTECTED_PREFIXES = ["/mypage", "/admin"];
 
 /** ログイン済みなら開く必要のないパス */
 const GUEST_ONLY_PATHS = ["/login", "/signup"];

@@ -6,14 +6,18 @@ import { MAIN_NAV, isActivePath } from "@/lib/navigation";
 
 /** PC・タブレット用のヘッダーナビ(マイページはヘッダー右側の認証エリアに置く) */
 export function DesktopNav() {
-  const pathname = usePathname();
+  return <DesktopNavView pathname={usePathname()} />;
+}
+
+/** 現在地の強調なしでも描画できる本体(pathname が null のときは強調しない) */
+export function DesktopNavView({ pathname }: { pathname: string | null }) {
   const items = MAIN_NAV.filter((item) => item.href !== "/mypage");
 
   return (
     <nav aria-label="メインナビゲーション" className="hidden md:block">
       <ul className="flex items-center gap-9">
         {items.map((item) => {
-          const active = isActivePath(pathname, item.href);
+          const active = pathname !== null && isActivePath(pathname, item.href);
           return (
             <li key={item.href}>
               <Link

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { ProfileRow } from "@/types/database";
@@ -47,3 +47,17 @@ export const getCurrentProfile = cache(async (): Promise<CurrentProfile | null> 
   if (error) throw new Error(`プロフィールの取得に失敗しました: ${error.message}`);
   return data;
 });
+
+/** 管理者専用のページ・処理で使う。管理者でなければ 404(管理画面の存在を知らせない)。 */
+export async function requireAdmin(nextPath: string): Promise<CurrentUser> {
+  const user = await requireUser(nextPath);
+  const profile = await getCurrentProfile();
+  if (profile?.role !== "admin") notFound();
+  return user;
+}
+
+/** Server Action 用:管理者なら true */
+export async function isCurrentUserAdmin(): Promise<boolean> {
+  const profile = await getCurrentProfile();
+  return profile?.role === "admin";
+}

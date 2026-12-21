@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { HeroVisual } from "@/components/home/hero-visual";
+import { HomeLearning } from "@/components/home/home-learning";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -142,6 +143,9 @@ export default function HomePage() {
           </ul>
         </Container>
       </section>
+
+      {/* おすすめ記事・学習コース */}
+      <HomeLearning />
 
       {/* 一杯を届けるまでの道のり */}
       <section aria-labelledby="journey-heading" className="bg-coffee-deep py-20 text-ivory md:py-28">

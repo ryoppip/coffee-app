@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Logo } from "@/components/brand/logo";
 import { getCurrentUser } from "@/lib/auth/dal";
-import { DesktopNav } from "./desktop-nav";
+import { DesktopNav, DesktopNavView } from "./desktop-nav";
 
 export function SiteHeader() {
   return (
@@ -10,7 +10,9 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 md:h-20 md:px-8">
         <Logo size="sm" asLink />
         <div className="flex items-center gap-10">
-          <DesktopNav />
+          <Suspense fallback={<DesktopNavView pathname={null} />}>
+            <DesktopNav />
+          </Suspense>
           <Suspense fallback={<HeaderAuthFallback />}>
             <HeaderAuth />
           </Suspense>

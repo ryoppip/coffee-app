@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Noto_Sans_JP, Noto_Serif_JP } from "next/font/google";
-import { BottomNav } from "@/components/layout/bottom-nav";
+import { Suspense } from "react";
+import { BottomNav, BottomNavView } from "@/components/layout/bottom-nav";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import "./globals.css";
@@ -62,7 +63,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <SiteFooter />
-        <BottomNav />
+        <Suspense fallback={<BottomNavView pathname={null} />}>
+          <BottomNav />
+        </Suspense>
       </body>
     </html>
   );

@@ -7,7 +7,11 @@ import { NavIcon } from "./nav-icon";
 
 /** スマートフォン用の下部固定ナビゲーション */
 export function BottomNav() {
-  const pathname = usePathname();
+  return <BottomNavView pathname={usePathname()} />;
+}
+
+/** 現在地の強調なしでも描画できる本体(pathname が null のときは強調しない) */
+export function BottomNavView({ pathname }: { pathname: string | null }) {
 
   return (
     <nav
@@ -17,7 +21,7 @@ export function BottomNav() {
     >
       <ul className="mx-auto grid max-w-md grid-cols-5">
         {MAIN_NAV.map((item) => {
-          const active = isActivePath(pathname, item.href);
+          const active = pathname !== null && isActivePath(pathname, item.href);
           return (
             <li key={item.href}>
               <Link
