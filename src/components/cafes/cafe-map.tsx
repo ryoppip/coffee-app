@@ -46,6 +46,7 @@ export function CafeMap({ cafes, selectedId = null, onSelect, linkToDetail = tru
   const markersRef = useRef(new Map<string, Marker>());
   const leafletRef = useRef<typeof import("leaflet") | null>(null);
   const onSelectRef = useRef(onSelect);
+  const interactedRef = useRef(false);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
 
   useEffect(() => {
@@ -113,10 +114,16 @@ export function CafeMap({ cafes, selectedId = null, onSelect, linkToDetail = tru
           markers.set(cafe.id, marker);
         }
 
-        // スマホで「地図」タブに切り替えたときなど、表示サイズが変わったら描き直す
-        // (非表示のまま作ると大きさが 0 になるため、見えた時点で表示範囲を合わせる)
+        // 表示サイズが変わったら描き直し、利用者がまだ地図を動かしていなければ表示範囲を合わせ直す
+        // (スマホの「地図」タブのように非表示のまま作ると大きさが 0 になり、レイアウトの確定前は大きさが変わるため)
         const container = containerRef.current;
-        let fitted = false;
+        interactedRef.current = false;
+        map.on("dragstart", () => {
+          interactedRef.current = true;
+        });
+        container.addEventListener("pointerdown", () => {
+          interactedRef.current = true;
+        });
         const fit = () => {
           if (cafes.length === 1) map.setView([cafes[0].latitude, cafes[0].longitude], 15);
           else if (cafes.length > 1) map.fitBounds(L.latLngBounds(cafes.map((c) => [c.latitude, c.longitude])), { padding: [32, 32], maxZoom: 14 });
@@ -124,19 +131,12 @@ export function CafeMap({ cafes, selectedId = null, onSelect, linkToDetail = tru
         };
         const observer = new ResizeObserver(() => {
           map.invalidateSize();
-          if (!fitted && container.clientWidth > 0 && container.clientHeight > 0) {
-            fitted = true;
-            fit();
-          }
+          if (!interactedRef.current && container.clientWidth > 0 && container.clientHeight > 0) fit();
         });
         observer.observe(container);
         map.on("unload", () => observer.disconnect());
-        // 初期表示用に一度合わせる(見えていない場合は、見えたときに合わせ直す)
         map.setView([35.0, 137.4], 7);
-        if (container.clientWidth > 0 && container.clientHeight > 0) {
-          fitted = true;
-          fit();
-        }
+        if (container.clientWidth > 0 && container.clientHeight > 0) fit();
         setStatus("ready");
       })
       .catch(() => {
@@ -163,6 +163,7 @@ export function CafeMap({ cafes, selectedId = null, onSelect, linkToDetail = tru
       marker.setIcon(L.divIcon({ className: "", html: pinHtml(cafe.isSample, selected), iconSize: [20, 20], iconAnchor: [10, 10] }));
       marker.setZIndexOffset(selected ? 1000 : 0);
       if (selected) {
+        interactedRef.current = true;
         map.panTo(marker.getLatLng());
         marker.openPopup();
       }
