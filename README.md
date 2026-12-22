@@ -1,7 +1,9 @@
-# HITOTOKI(ひととき)
+# COFFEE ROADS
 
 > 一杯の珈琲が、人生を変える一瞬になる。
-> Coffee, a moment to remember.
+> Every cup has a road.
+
+(旧称 HITOTOKI)
 
 珈琲を学び、味わいを記録し、焙煎と抽出を探求するための Web アプリケーションです。
 

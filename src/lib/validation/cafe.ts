@@ -38,7 +38,7 @@ export const cafeFormSchema = z
       .trim()
       .min(1, "スラッグを入力してください")
       .max(80, "スラッグは80文字以内にしてください")
-      .regex(/^[a-z0-9-]+$/, "半角英小文字・数字・ハイフンのみ使えます(例:hitotoki-coffee)"),
+      .regex(/^[a-z0-9-]+$/, "半角英小文字・数字・ハイフンのみ使えます(例:roads-coffee)"),
     prefecture: z.enum(PREFECTURES, { error: "県を選んでください" }),
     city: z.string().trim().min(1, "市区町村を入力してください").max(40, "市区町村は40文字以内にしてください"),
     address: z.string().trim().min(1, "住所を入力してください").max(200, "住所は200文字以内にしてください"),

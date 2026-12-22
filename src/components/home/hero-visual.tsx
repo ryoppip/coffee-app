@@ -1,107 +1,169 @@
 /**
- * ヒーローのビジュアル:真上から見た一杯の珈琲。
- * 写真素材が用意できたら next/image の写真に差し替える想定(README 参照)。
+ * ヒーローの図版:「コーヒーベルト」の海図。
+ * 正距円筒図法(x = 経度、y = −緯度)で、北緯25度〜南緯25度の帯と、主な産地から東海地方への道のりを描く。
+ * 大陸の輪郭は描かず、経緯線と位置だけで地図帳の一枚に見せる。
  */
-export function HeroVisual() {
-  return (
-    <div
-      role="img"
-      aria-label="真上から見た、湯気の立つ一杯の珈琲"
-      className="relative aspect-[4/5] w-full overflow-hidden rounded-card bg-cream md:aspect-square"
-    >
-      {/* 窓から差し込むような柔らかな光 */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(120% 80% at 15% 10%, rgba(255,253,249,0.95) 0%, rgba(243,236,225,0.4) 45%, rgba(201,179,150,0.35) 100%)",
-        }}
-      />
-      {/* 木のテーブルを思わせる淡い木目 */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 opacity-[0.07]"
-        style={{
-          backgroundImage:
-            "repeating-linear-gradient(100deg, #4b3427 0px, #4b3427 1px, transparent 1px, transparent 22px)",
-        }}
-      />
 
-      <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
-        <div className="relative aspect-square w-[72%]">
-          {/* ソーサー */}
-          <div
-            className="absolute inset-0 rounded-full"
-            style={{
-              background: "radial-gradient(circle at 40% 35%, #fffdf9 0%, #efe6d8 60%, #e2d4bf 100%)",
-              boxShadow: "18px 24px 50px rgba(75,52,39,0.16)",
-            }}
-          />
-          <div className="absolute inset-[16%] rounded-full border border-beige/80" />
-          {/* カップの取っ手 */}
-          <div
-            className="absolute top-1/2 right-[3%] h-[9%] w-[16%] -translate-y-1/2 rounded-full"
-            style={{
-              background: "linear-gradient(180deg, #fffdf9, #e9dfcf)",
-              boxShadow: "6px 6px 14px rgba(75,52,39,0.15)",
-            }}
-          />
-          {/* カップ */}
-          <div
-            className="absolute inset-[19%] rounded-full"
-            style={{
-              background: "radial-gradient(circle at 38% 32%, #ffffff 0%, #f6f0e6 70%, #e6dccb 100%)",
-              boxShadow: "10px 14px 30px rgba(75,52,39,0.2)",
-            }}
-          />
-          {/* 珈琲とクレマ */}
-          <div
-            className="absolute inset-[25%] rounded-full"
-            style={{
-              background:
-                "radial-gradient(circle at 50% 50%, #2f2019 0%, #3b281e 55%, #6a4a35 82%, #8a6a55 92%, #b0927a 100%)",
-              boxShadow: "inset 0 4px 14px rgba(0,0,0,0.35)",
-            }}
-          />
-          {/* 液面の光の映り込み */}
-          <div
-            className="absolute top-[33%] left-[36%] h-[7%] w-[16%] -rotate-[30deg] rounded-full"
-            style={{ background: "radial-gradient(ellipse, rgba(255,253,249,0.45), transparent 70%)" }}
-          />
-        </div>
+type Place = { name: string; label: string; lon: number; lat: number };
+
+// 位置は各国の代表的な産地のおおよその緯度・経度
+const ORIGINS: Place[] = [
+  { name: "COLOMBIA", label: "4°N", lon: -75, lat: 4 },
+  { name: "BRAZIL", label: "19°S", lon: -46, lat: -19 },
+  { name: "ETHIOPIA", label: "7°N", lon: 38, lat: 7 },
+  { name: "INDONESIA", label: "4°N", lon: 98, lat: 4 },
+];
+const CUP: Place = { name: "YOUR CUP", label: "35°N", lon: 137, lat: 35 };
+
+const X0 = -88;
+const X1 = 152;
+const Y0 = -46; // 北緯46度
+const Y1 = 30; // 南緯30度
+
+const pt = (p: Place) => ({ x: p.lon, y: -p.lat });
+
+function route(from: Place, i: number): string {
+  const a = pt(from);
+  const b = pt(CUP);
+  // 北へふくらむ弧(産地ごとに少しずつ高さを変える)
+  const cx = (a.x + b.x) / 2 - 6;
+  const cy = Math.min(a.y, b.y) - 6 - i * 3;
+  return `M${a.x} ${a.y} Q${cx} ${cy} ${b.x} ${b.y}`;
+}
+
+export function HeroVisual() {
+  const lons = [-90, -60, -30, 0, 30, 60, 90, 120, 150];
+  const lats = [45, 30, 15, 0, -15, -30];
+
+  return (
+    <figure className="relative flex flex-col overflow-hidden rounded-card border border-coffee/20 bg-paper shadow-[0_1px_0_rgba(58,37,25,0.06),0_24px_48px_-32px_rgba(58,37,25,0.35)]">
+      {/* 図版の見出し */}
+      <div className="flex items-center justify-between border-b border-coffee/15 px-5 py-3 font-mono text-[0.62rem] tracking-[0.2em] text-ink-muted uppercase">
+        <span>Plate 01 — The Coffee Belt</span>
+        <span aria-hidden="true">Equirectangular</span>
       </div>
 
-      {/* 湯気 */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 200 200"
-        className="absolute inset-0 h-full w-full text-paper"
-        fill="none"
-        stroke="currentColor"
-        strokeLinecap="round"
-      >
-        <path
-          className="animate-steam"
-          strokeWidth="5"
-          d="M92 112 C 80 92, 108 82, 94 60 S 104 34, 96 18"
-          style={{ filter: "blur(3px)" }}
-        />
-        <path
-          className="animate-steam"
-          strokeWidth="4"
-          d="M112 116 C 124 96, 98 84, 114 64 S 104 40, 116 24"
-          style={{ filter: "blur(4px)", animationDelay: "-3.5s" }}
-        />
-      </svg>
+      <div className="bg-grid relative px-3 pt-4 pb-2">
+        <svg
+          viewBox={`${X0} ${Y0} ${X1 - X0} ${Y1 - Y0}`}
+          role="img"
+          aria-label="コーヒーベルト(北緯25度から南緯25度の帯)と、コロンビア・ブラジル・エチオピア・インドネシアから東海地方の一杯へ向かう道のりの図"
+          className="h-auto w-full overflow-visible"
+        >
+          {/* コーヒーベルト */}
+          <rect x={X0} y={-25} width={X1 - X0} height={50} fill="#f2ddd1" opacity="0.75" />
+          <line x1={X0} x2={X1} y1={-25} y2={-25} stroke="#b4532e" strokeWidth="0.35" strokeDasharray="1.5 1.5" />
+          <line x1={X0} x2={X1} y1={25} y2={25} stroke="#b4532e" strokeWidth="0.35" strokeDasharray="1.5 1.5" />
 
-      <p
-        aria-hidden="true"
-        className="heading-serif absolute top-8 right-7 text-sm tracking-[0.8em] text-coffee-soft"
-        style={{ writingMode: "vertical-rl" }}
-      >
-        ひととき
-      </p>
-    </div>
+          {/* 経緯線 */}
+          {lons.map((x) => (
+            <line key={`lon${x}`} x1={x} x2={x} y1={Y0} y2={Y1} stroke="#3a2519" strokeOpacity="0.12" strokeWidth="0.25" />
+          ))}
+          {lats.map((lat) => (
+            <line
+              key={`lat${lat}`}
+              x1={X0}
+              x2={X1}
+              y1={-lat}
+              y2={-lat}
+              stroke="#3a2519"
+              strokeOpacity={lat === 0 ? 0.35 : 0.12}
+              strokeWidth={lat === 0 ? 0.4 : 0.25}
+            />
+          ))}
+
+          {/* 緯度の注記 */}
+          <g fontFamily="var(--font-plex-mono), monospace" fontSize="3.4" fill="#6b5a4d" letterSpacing="0.3">
+            <text x={X0 + 2} y={-26.5}>
+              25°N
+            </text>
+            <text x={X1 - 2} y={-1.2} textAnchor="end">
+              EQUATOR
+            </text>
+            <text x={X0 + 2} y={28.8}>
+              25°S
+            </text>
+            <text x={X1 - 2} y={-17} textAnchor="end" fill="#b4532e" letterSpacing="0.6">
+              COFFEE BELT
+            </text>
+          </g>
+
+          {/* 道のり */}
+          {ORIGINS.map((o, i) => (
+            <path
+              key={o.name}
+              d={route(o, i)}
+              pathLength={1}
+              fill="none"
+              stroke={i === 2 ? "#b4532e" : "#3a2519"}
+              strokeOpacity={i === 2 ? 0.9 : 0.55}
+              strokeWidth="0.6"
+              strokeLinecap="round"
+              className="animate-draw"
+              style={{ animationDelay: `${0.5 + i * 0.25}s` }}
+            />
+          ))}
+
+          {/* 産地 */}
+          {ORIGINS.map((o) => {
+            const p = pt(o);
+            const below = o.lat < 0;
+            return (
+              <g key={o.name}>
+                <circle cx={p.x} cy={p.y} r="2.3" fill="#fbf8f1" stroke="#3a2519" strokeWidth="0.7" />
+                <circle cx={p.x} cy={p.y} r="0.9" fill="#3a2519" />
+                <text
+                  x={p.x}
+                  y={below ? p.y + 7.5 : p.y + 7}
+                  textAnchor="middle"
+                  fontFamily="var(--font-barlow-condensed), sans-serif"
+                  fontWeight="600"
+                  fontSize="5.2"
+                  letterSpacing="0.4"
+                  fill="#3a2519"
+                >
+                  {o.name}
+                </text>
+              </g>
+            );
+          })}
+
+          {/* 一杯(現在地) */}
+          <g>
+            <circle
+              cx={pt(CUP).x}
+              cy={pt(CUP).y}
+              r="2.4"
+              fill="#b4532e"
+              className="animate-ping-slow"
+              style={{ transformBox: "fill-box", transformOrigin: "center" }}
+            />
+            <circle cx={pt(CUP).x} cy={pt(CUP).y} r="2.4" fill="#b4532e" stroke="#fbf8f1" strokeWidth="0.8" />
+            <text
+              x={pt(CUP).x}
+              y={pt(CUP).y - 5.5}
+              textAnchor="middle"
+              fontFamily="var(--font-barlow-condensed), sans-serif"
+              fontWeight="700"
+              fontSize="5.8"
+              letterSpacing="0.3"
+              fill="#b4532e"
+            >
+              {CUP.name}
+            </text>
+          </g>
+        </svg>
+      </div>
+
+      {/* 凡例:道のりの一覧 */}
+      <figcaption className="grid grid-cols-2 border-t border-coffee/15 font-mono text-[0.62rem] tracking-[0.14em] text-ink-muted uppercase sm:grid-cols-4">
+        {ORIGINS.map((o, i) => (
+          <span key={o.name} className={`flex flex-col gap-0.5 px-4 py-3 ${i > 0 ? "sm:border-l" : ""} ${i % 2 === 1 ? "border-l" : ""} ${i >= 2 ? "border-t sm:border-t-0" : ""} border-coffee/10`}>
+            <span className={i === 2 ? "text-terracotta" : "text-coffee"}>{String(i + 1).padStart(2, "0")} {o.name}</span>
+            <span>{o.label}</span>
+          </span>
+        ))}
+      </figcaption>
+    </figure>
   );
 }

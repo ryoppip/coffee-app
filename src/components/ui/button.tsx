@@ -1,16 +1,17 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
 
-type Variant = "primary" | "secondary" | "ghost";
+type Variant = "primary" | "secondary" | "ghost" | "accent";
 type Size = "md" | "lg";
 
 const BASE =
-  "inline-flex items-center justify-center gap-2 rounded-full tracking-[0.14em] transition-colors duration-300 ease-calm disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-md tracking-[0.12em] transition-colors duration-300 ease-calm disabled:cursor-not-allowed disabled:opacity-50";
 
 const VARIANTS: Record<Variant, string> = {
   primary: "bg-coffee text-ivory hover:bg-coffee-deep",
-  secondary: "border border-coffee/30 text-coffee hover:border-coffee hover:bg-coffee hover:text-ivory",
+  secondary: "border border-coffee text-coffee hover:bg-coffee hover:text-ivory",
   ghost: "text-coffee underline-offset-8 hover:underline",
+  accent: "bg-terracotta text-ivory hover:bg-coffee",
 };
 
 const SIZES: Record<Size, string> = {

@@ -1,42 +1,50 @@
 @import "tailwindcss";
 
 /*
- * HITOTOKI デザイントークン
+ * COFFEE ROADS デザイントークン — 「旅する地図帳」
+ * 生成りの紙に、焙煎の濃い茶、道しるべのテラコッタ、道のりのオリーブ。
  * 色は少数に絞り、統一感を保つ。新しい色を足す前に既存の色で表現できないか検討すること。
  */
 @theme {
-  /* 背景:アイボリー・オフホワイト */
-  --color-ivory: #faf7f1;
-  --color-paper: #fffdf9;
-  --color-cream: #f3ece1;
+  /* 紙:生成り */
+  --color-ivory: #f3eee3;
+  --color-paper: #fbf8f1;
+  --color-cream: #e9e1d1;
 
-  /* サブ:温かみのあるベージュ */
-  --color-beige: #e6d9c6;
-  --color-beige-deep: #c9b396;
+  /* 紙の陰影:ベージュ */
+  --color-beige: #ddd0b9;
+  --color-beige-deep: #b9a27f;
 
-  /* メイン:深いコーヒーブラウン */
-  --color-coffee: #4b3427;
-  --color-coffee-deep: #2f2019;
-  --color-coffee-soft: #8a6a55;
+  /* メイン:焙煎の濃い茶 */
+  --color-coffee: #3a2519;
+  --color-coffee-deep: #1e140e;
+  --color-coffee-soft: #7b5b45;
 
-  /* アクセント:落ち着いたオリーブグリーン */
-  --color-olive: #5c6b43;
-  --color-olive-soft: #e8eadc;
+  /* 道しるべ(差し色):テラコッタ */
+  --color-terracotta: #b4532e;
+  --color-terracotta-soft: #f2ddd1;
 
-  /* 文字:ダークブラウン */
-  --color-ink: #3a2a21;
-  --color-ink-muted: #6f5f54;
+  /* 道のり(第二の差し色):オリーブ */
+  --color-olive: #55643e;
+  --color-olive-soft: #e2e5d1;
+
+  /* 文字 */
+  --color-ink: #2b1e16;
+  --color-ink-muted: #6b5a4d;
 
   /* 罫線・状態 */
-  --color-line: #e4d9ca;
+  --color-line: #d8ccb7;
   --color-danger: #9a3b2e;
   --color-danger-soft: #f6e6e1;
 
   --font-sans: var(--font-noto-sans-jp), "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
   --font-serif: var(--font-noto-serif-jp), "Hiragino Mincho ProN", "Yu Mincho", serif;
-  --font-display: var(--font-cormorant), var(--font-noto-serif-jp), serif;
+  /* 英字の大見出し・数字:コンデンス書体 */
+  --font-display: var(--font-barlow-condensed), "Arial Narrow", var(--font-noto-sans-jp), sans-serif;
+  /* 地図の注記のようなラベル */
+  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
 
-  --radius-card: 0.75rem;
+  --radius-card: 0.375rem;
 
   --ease-calm: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
@@ -51,20 +59,19 @@
     background-color: var(--color-ivory);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-feature-settings: "palt" 0;
     line-height: 1.9;
     letter-spacing: 0.02em;
   }
 
   ::selection {
-    background-color: var(--color-beige);
+    background-color: var(--color-terracotta-soft);
     color: var(--color-coffee-deep);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-olive);
+    outline: 2px solid var(--color-terracotta);
     outline-offset: 3px;
-    border-radius: 4px;
+    border-radius: 3px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -82,27 +89,78 @@
 }
 
 @layer components {
-  /* 見出しなどに使う、ゆったりした明朝体 */
+  /* 日本語の見出し:明朝体 */
   .heading-serif {
     font-family: var(--font-serif);
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    line-height: 1.7;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1.6;
   }
 
-  /* 英字の小見出し(セクションラベル) */
-  .eyebrow {
+  /* 英字の大見出し(ROADS などの見せる文字) */
+  .heading-display {
     font-family: var(--font-display);
-    font-size: 0.95rem;
-    font-style: italic;
-    letter-spacing: 0.12em;
-    color: var(--color-olive);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 0.9;
+    text-transform: uppercase;
   }
 
-  /* Cormorant Garamond の既定はオールドスタイル数字(1 が I、0 が O に見える)なので、揃った数字にする */
-  .font-display,
+  /* セクションの小見出し:地図の注記のような英字ラベル。先頭に道しるべの短い線 */
   .eyebrow {
-    font-variant-numeric: lining-nums;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    line-height: 1.6;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-terracotta);
+  }
+  .eyebrow::before {
+    content: "";
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1px;
+    background-color: currentColor;
+  }
+
+  /* 数字は揃った字形にする(記録・正答率など) */
+  .font-display,
+  .font-mono {
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .font-display {
+    font-weight: 600;
+  }
+
+  /* 等高線の地紋(ヒーロー・フッター用) */
+  .bg-contour {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480' viewBox='0 0 480 480' fill='none' stroke='%233a2519' stroke-opacity='0.09' stroke-width='1'%3E%3Cpath d='M-20 120c60-40 120-50 180-20s110 60 180 30 120-70 160-40'/%3E%3Cpath d='M-20 150c60-36 120-44 180-16s110 56 180 26 120-62 160-34'/%3E%3Cpath d='M-20 182c62-30 124-36 182-10s108 50 178 22 122-54 160-28'/%3E%3Cpath d='M-20 300c50 30 110 40 170 14s120-60 190-36 110 52 160 30'/%3E%3Cpath d='M-20 332c52 26 112 34 170 10s118-54 188-32 112 46 162 26'/%3E%3Cpath d='M-20 366c54 22 114 28 172 6s116-48 186-28 114 40 162 22'/%3E%3C/svg%3E");
+    background-size: 480px 480px;
+  }
+  .bg-contour-light {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480' viewBox='0 0 480 480' fill='none' stroke='%23f3eee3' stroke-opacity='0.08' stroke-width='1'%3E%3Cpath d='M-20 120c60-40 120-50 180-20s110 60 180 30 120-70 160-40'/%3E%3Cpath d='M-20 150c60-36 120-44 180-16s110 56 180 26 120-62 160-34'/%3E%3Cpath d='M-20 182c62-30 124-36 182-10s108 50 178 22 122-54 160-28'/%3E%3Cpath d='M-20 300c50 30 110 40 170 14s120-60 190-36 110 52 160 30'/%3E%3Cpath d='M-20 332c52 26 112 34 170 10s118-54 188-32 112 46 162 26'/%3E%3Cpath d='M-20 366c54 22 114 28 172 6s116-48 186-28 114 40 162 22'/%3E%3C/svg%3E");
+    background-size: 480px 480px;
+  }
+
+  /* 地図の方眼(図版の下地) */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, color-mix(in oklab, var(--color-coffee) 7%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklab, var(--color-coffee) 7%, transparent) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  /* 切り取り線のような点線の区切り */
+  .rule-dashed {
+    background-image: linear-gradient(to right, var(--color-beige-deep) 50%, transparent 50%);
+    background-size: 8px 1px;
+    background-repeat: repeat-x;
+    height: 1px;
   }
 }
 
@@ -121,19 +179,32 @@
   }
 }
 
-/* 湯気のゆらぎ(ヒーローのビジュアル用) */
-@utility animate-steam {
-  animation: steam 7s ease-in-out infinite;
+/* 道のりを描く線(pathLength="1" の path に使う) */
+@utility animate-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 2.4s var(--ease-calm) 0.5s forwards;
 }
 
-@keyframes steam {
-  0%,
-  100% {
-    opacity: 0.18;
-    transform: translateY(0) scaleX(1);
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
   }
-  50% {
-    opacity: 0.4;
-    transform: translateY(-10px) scaleX(1.06);
+}
+
+/* 現在地の波紋 */
+@utility animate-ping-slow {
+  animation: ping-slow 2.8s var(--ease-calm) infinite;
+}
+
+@keyframes ping-slow {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  80%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
   }
 }

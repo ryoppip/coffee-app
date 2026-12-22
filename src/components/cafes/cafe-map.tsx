@@ -33,8 +33,8 @@ const AREA_BOUNDS: [[number, number], [number, number]] = [
 
 function pinHtml(isSample: boolean, selected: boolean): string {
   const size = selected ? "h-5 w-5" : "h-4 w-4";
-  const color = isSample ? "bg-beige-deep" : "bg-coffee";
-  const ring = selected ? "ring-4 ring-olive/40" : "";
+  const color = isSample ? "bg-beige-deep" : "bg-terracotta";
+  const ring = selected ? "ring-4 ring-coffee/30" : "";
   return `<span class="block ${size} ${color} ${ring} rounded-full border-2 border-ivory shadow-sm"></span>`;
 }
 

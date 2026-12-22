@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Noto_Sans_JP, Noto_Serif_JP } from "next/font/google";
+import { Barlow_Condensed, IBM_Plex_Mono, Noto_Sans_JP, Noto_Serif_JP } from "next/font/google";
 import { Suspense } from "react";
 import { BottomNav, BottomNavView } from "@/components/layout/bottom-nav";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -22,26 +22,32 @@ const notoSerif = Noto_Serif_JP({
   preload: false,
 });
 
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
+const barlow = Barlow_Condensed({
+  variable: "--font-barlow-condensed",
+  weight: ["500", "600", "700"],
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
+  weight: ["400", "500"],
   subsets: ["latin"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "HITOTOKI|一杯の珈琲が、人生を変える一瞬になる。",
-    template: "%s|HITOTOKI",
+    default: "COFFEE ROADS|一杯の珈琲が、人生を変える一瞬になる。",
+    template: "%s|COFFEE ROADS",
   },
   description:
-    "HITOTOKI(ひととき)は、珈琲を学び、味わいを記録し、焙煎と抽出を探求するための場所です。癒しを届ける。心に残る時間をつくる。",
-  applicationName: "HITOTOKI",
+    "COFFEE ROADS は、珈琲の産地から一杯にたどり着くまでの道のりを、学び、味わい、記録しながら旅するための場所です。",
+  applicationName: "COFFEE ROADS",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#faf7f1",
+  themeColor: "#f3eee3",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -49,7 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="ja"
       data-scroll-behavior="smooth"
-      className={`${notoSans.variable} ${notoSerif.variable} ${cormorant.variable} h-full antialiased`}
+      className={`${notoSans.variable} ${notoSerif.variable} ${barlow.variable} ${plexMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <a

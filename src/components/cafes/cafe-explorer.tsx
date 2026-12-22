@@ -71,16 +71,16 @@ export function CafeExplorer({ cafes, favoriteIds, signedIn }: Props) {
             </li>
           ))}
         </ul>
-        <div className={`lg:sticky lg:top-24 ${view === "map" ? "" : "hidden lg:block"}`}>
+        <div className={`lg:sticky lg:top-32 ${view === "map" ? "" : "hidden lg:block"}`}>
           <CafeMap
             cafes={mapCafes}
             selectedId={selectedId}
             onSelect={setSelectedId}
             label="お店の地図"
-            className="h-[70vh] min-h-[22rem] lg:h-[calc(100vh-8rem)] lg:max-h-[48rem]"
+            className="h-[70vh] min-h-[22rem] lg:h-[calc(100vh-11rem)] lg:max-h-[48rem]"
           />
           <p className="mt-2 text-xs text-ink-muted">
-            茶色のピンは実在のお店、薄いベージュのピンはサンプル(架空の店舗)です。位置は住所から求めた目安です。
+            テラコッタ色のピンは実在のお店、ベージュのピンはサンプル(架空の店舗)です。位置は住所から求めた目安です。
           </p>
         </div>
       </div>

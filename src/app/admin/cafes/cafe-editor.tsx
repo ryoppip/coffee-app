@@ -79,7 +79,7 @@ export function CafeEditor({ cafe, created = false }: { cafe: EditableCafe | nul
             required
             defaultValue={initial.slug}
             error={fe.slug}
-            hint="半角英小文字・数字・ハイフン。例:hitotoki-coffee"
+            hint="半角英小文字・数字・ハイフン。例:roads-coffee"
             maxLength={80}
           />
           <div className="flex flex-col gap-2">

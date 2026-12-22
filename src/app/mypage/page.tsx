@@ -35,7 +35,7 @@ async function MyPageContent() {
   const user = await requireUser("/mypage");
   const profile = await getCurrentProfile();
   // 名前が未設定(管理画面から作成したユーザーなど)のときは「さん」を付けずに呼びかける
-  const greeting = profile?.display_name ? `${profile.display_name}さんの、ひととき` : "あなたの、ひととき";
+  const greeting = profile?.display_name ? `${profile.display_name}さんの、珈琲の道` : "あなたの、珈琲の道";
   const joined = profile
     ? new Intl.DateTimeFormat("ja-JP", { year: "numeric", month: "long", day: "numeric" }).format(
         new Date(profile.created_at),

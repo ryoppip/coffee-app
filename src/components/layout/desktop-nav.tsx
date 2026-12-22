@@ -15,23 +15,26 @@ export function DesktopNavView({ pathname }: { pathname: string | null }) {
 
   return (
     <nav aria-label="メインナビゲーション" className="hidden md:block">
-      <ul className="flex items-center gap-9">
-        {items.map((item) => {
+      <ul className="flex items-center gap-8">
+        {items.map((item, i) => {
           const active = pathname !== null && isActivePath(pathname, item.href);
           return (
             <li key={item.href}>
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`group relative py-2 text-[0.9rem] tracking-[0.14em] transition-colors duration-300 ${
+                className={`group relative flex items-baseline gap-1.5 py-2 text-[0.9rem] tracking-[0.12em] transition-colors duration-300 ${
                   active ? "text-coffee" : "text-ink-muted hover:text-coffee"
                 }`}
               >
+                <span aria-hidden="true" className={`font-mono text-[0.6rem] tracking-normal ${active ? "text-terracotta" : "text-beige-deep"}`}>
+                  {String(i).padStart(2, "0")}
+                </span>
                 {item.label}
                 <span
                   aria-hidden="true"
-                  className={`absolute inset-x-0 -bottom-0.5 mx-auto h-px bg-coffee transition-all duration-500 ease-calm ${
-                    active ? "w-full" : "w-0 group-hover:w-full"
+                  className={`absolute inset-x-0 -bottom-0.5 h-0.5 origin-left bg-terracotta transition-transform duration-500 ease-calm ${
+                    active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
                   }`}
                 />
               </Link>

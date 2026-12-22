@@ -12,9 +12,9 @@ type SectionHeadingProps = {
 export function SectionHeading({ eyebrow, title, description, align = "left", as: Tag = "h2" }: SectionHeadingProps) {
   const alignClass = align === "center" ? "items-center text-center" : "items-start text-left";
   return (
-    <div className={`flex flex-col gap-3 ${alignClass}`}>
+    <div className={`flex flex-col gap-4 ${alignClass}`}>
       <p className="eyebrow">{eyebrow}</p>
-      <Tag className="heading-serif text-2xl text-coffee md:text-[1.75rem]">{title}</Tag>
+      <Tag className="heading-serif text-[1.6rem] leading-snug text-coffee md:text-[2rem]">{title}</Tag>
       {description ? (
         <p className="max-w-xl text-[0.95rem] leading-loose text-ink-muted">{description}</p>
       ) : null}

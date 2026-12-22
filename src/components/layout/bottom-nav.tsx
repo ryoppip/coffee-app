@@ -35,7 +35,7 @@ export function BottomNavView({ pathname }: { pathname: string | null }) {
                 <span>{item.label}</span>
                 <span
                   aria-hidden="true"
-                  className={`h-0.5 w-0.5 rounded-full transition-colors ${active ? "bg-olive" : "bg-transparent"}`}
+                  className={`h-1 w-1 rounded-full transition-colors ${active ? "bg-terracotta" : "bg-transparent"}`}
                 />
               </Link>
             </li>

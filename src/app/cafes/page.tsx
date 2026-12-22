@@ -87,9 +87,9 @@ async function Results({ searchParams }: Pick<PageProps<"/cafes">, "searchParams
             defaultValue={q}
             maxLength={60}
             placeholder="店名や地名で探す(例:焙煎、大垣、スタンド)"
-            className="min-w-0 flex-1 rounded-full border border-line bg-paper px-5 py-3 text-[0.95rem] placeholder:text-ink-muted/60 focus:border-coffee focus:outline-none"
+            className="min-w-0 flex-1 rounded-md border border-line bg-paper px-5 py-3 text-[0.95rem] placeholder:text-ink-muted/60 focus:border-coffee focus:outline-none"
           />
-          <button type="submit" className="shrink-0 rounded-full bg-coffee px-6 text-sm tracking-[0.14em] text-ivory transition-colors hover:bg-coffee-deep">
+          <button type="submit" className="shrink-0 rounded-md bg-coffee px-6 text-sm tracking-[0.12em] text-ivory transition-colors hover:bg-coffee-deep">
             探す
           </button>
         </div>

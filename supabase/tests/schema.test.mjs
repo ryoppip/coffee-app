@@ -236,6 +236,13 @@ await expectOk('A (admin) cannot see B quiz_answers', () => as(A, async () => {
   eq((await q('select * from public.quiz_answers')).rows.length, 0, 'answers')
 }))
 
+await expectOk("brand: no content mentions the old app name", async () => {
+  const r = await q(`select (select count(*)::int from public.coffee_articles where body like $1)
+    + (select count(*)::int from public.coffee_lessons where body like $1)
+    + (select count(*)::int from public.cafes where source_name like $1) n`, ['%HITOTOKI%'])
+  eq(r.rows[0].n, 0, "old name")
+})
+
 // --- カフェ・ロースター ---
 await expectOk('cafe seed: 8 samples and real shops across 4 prefectures, real shops have sources and no hours', async () => {
   const r = await q(`select is_sample, count(*)::int n, count(distinct prefecture)::int p,

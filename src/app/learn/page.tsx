@@ -103,9 +103,25 @@ async function CategoriesSection() {
               </Link>
             </li>
           ))}
+          <GridFiller count={categories.length} />
         </ul>
       )}
     </section>
+  );
+}
+
+/** 格子の最後の行に空きができるとき、地図帳の余白のような飾りで埋める */
+function GridFiller({ count }: { count: number }) {
+  const fillSm = count % 2;
+  const fillLg = (3 - (count % 3)) % 3;
+  if (!fillSm && !fillLg) return null;
+  const sm = fillSm ? "sm:flex" : "";
+  const lg = fillLg === 2 ? "lg:flex lg:col-span-2" : fillLg === 1 ? "lg:flex lg:col-span-1" : "lg:hidden";
+  return (
+    <li aria-hidden="true" className={`bg-grid hidden items-end justify-between gap-3 bg-paper p-6 font-mono text-[0.62rem] tracking-[0.2em] text-ink-muted uppercase ${sm} ${lg}`}>
+      <span>More routes ahead</span>
+      <span className="text-terracotta">→</span>
+    </li>
   );
 }
 
