@@ -236,6 +236,47 @@ await expectOk('A (admin) cannot see B quiz_answers', () => as(A, async () => {
   eq((await q('select * from public.quiz_answers')).rows.length, 0, 'answers')
 }))
 
+// --- カフェ・ロースター ---
+await expectOk('cafe seed: 8 samples and real shops across 4 prefectures, real shops have sources and no hours', async () => {
+  const r = await q(`select is_sample, count(*)::int n, count(distinct prefecture)::int p,
+      bool_and(source_url is not null and source_checked_on is not null) sourced,
+      bool_and(business_hours is null and regular_holiday is null) no_hours,
+      bool_and(latitude is not null) located
+    from public.cafes group by is_sample order by is_sample`)
+  eq(r.rows[1], { is_sample: true, n: 8, p: 4, sourced: false, no_hours: false, located: true }, 'samples')
+  eq([r.rows[0].p, r.rows[0].sourced, r.rows[0].no_hours, r.rows[0].located], [4, true, true, true], 'real shops')
+  eq((await q(`select count(*)::int n from public.cafes where is_sample and name not like '(サンプル)%'`)).rows[0].n, 0, 'sample names')
+})
+await expectFail('real shop without a source URL is rejected', () =>
+  q(`insert into public.cafes (slug, name, prefecture, source_name, is_sample) values ('no-source', 'x', '愛知県', 'memo', false)`))
+await expectFail('unknown shop type is rejected', () =>
+  q(`insert into public.cafes (slug, name, prefecture, source_name, is_sample, shop_types) values ('bad-type', 'x', '愛知県', 's', true, '{bar}')`))
+await expectFail('latitude without longitude is rejected', () =>
+  q(`insert into public.cafes (slug, name, prefecture, source_name, is_sample, latitude) values ('half-loc', 'x', '愛知県', 's', true, 35)`))
+const draftCafe = (await q(`insert into public.cafes (slug, name, prefecture, source_name, is_sample, status)
+  values ('draft-cafe', '(サンプル)下書き', '愛知県', 's', true, 'draft') returning id`)).rows[0].id
+const cafeId = (await q(`select id from public.cafes where slug = 'qol-coffee-honten'`)).rows[0].id
+await expectOk('anon sees published cafes only', () => as(null, async () => {
+  eq((await q(`select count(*)::int n from public.cafes where id = $1`, [draftCafe])).rows[0].n, 0, 'draft hidden')
+  eq((await q(`select count(*)::int n from public.cafes where id = $1`, [cafeId])).rows[0].n, 1, 'published visible')
+}))
+await expectFail('anon cannot insert cafes', () => as(null, () =>
+  q(`insert into public.cafes (slug, name, prefecture, source_name, is_sample) values ('anon-cafe', 'x', '愛知県', 's', true)`)))
+await expectFail('non-admin cannot update cafes', () => as(B, async () => {
+  const r = await q(`update public.cafes set name = 'x' where id = $1 returning id`, [cafeId])
+  if (r.rows.length === 0) throw new Error('no rows updated')
+}))
+await expectOk('admin updates a cafe', () => as(A, async () => {
+  eq((await q(`update public.cafes set description = description where id = $1 returning id`, [cafeId])).rows.length, 1, 'updated')
+}))
+await expectOk('B saves a favorite cafe; A cannot see it', async () => {
+  await as(B, () => q(`insert into public.user_favorite_cafes (cafe_id) values ($1)`, [cafeId]))
+  await as(A, async () => eq((await q(`select * from public.user_favorite_cafes`)).rows.length, 0, 'A sees none'))
+  await as(B, async () => eq((await q(`select * from public.user_favorite_cafes`)).rows.length, 1, 'B sees own'))
+})
+await expectFail('B cannot add a favorite for A', () => as(B, () =>
+  q(`insert into public.user_favorite_cafes (user_id, cafe_id) values ($1, $2)`, [A, cafeId])))
+
 // --- storage ---
 await expectOk('A uploads into own folder', () => as(A, () =>
   q(`insert into storage.objects (bucket_id, name) values ('user-photos', $1)`, [`${A}/note.jpg`])))
