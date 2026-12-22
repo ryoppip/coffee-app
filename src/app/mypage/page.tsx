@@ -34,7 +34,8 @@ const RECORDS: readonly { title: string; en: string; body: string; href?: string
 async function MyPageContent() {
   const user = await requireUser("/mypage");
   const profile = await getCurrentProfile();
-  const displayName = profile?.display_name || "珈琲好きのあなた";
+  // 名前が未設定(管理画面から作成したユーザーなど)のときは「さん」を付けずに呼びかける
+  const greeting = profile?.display_name ? `${profile.display_name}さんの、ひととき` : "あなたの、ひととき";
   const joined = profile
     ? new Intl.DateTimeFormat("ja-JP", { year: "numeric", month: "long", day: "numeric" }).format(
         new Date(profile.created_at),
@@ -47,7 +48,7 @@ async function MyPageContent() {
         <SectionHeading
           as="h1"
           eyebrow="My page"
-          title={`${displayName}さんの、ひととき`}
+          title={greeting}
           description="学んだこと、味わったこと、試したこと。積み重ねた時間が、ここに残っていきます。"
         />
         <div className="flex items-center gap-6">

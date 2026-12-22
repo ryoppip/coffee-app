@@ -58,8 +58,8 @@ async function LearningContent() {
   return (
     <div className="flex flex-col gap-16">
       <dl className="grid grid-cols-3 divide-x divide-line rounded-card border border-line bg-paper text-center">
-        <Stat label="完了したレッスン" value={completedLessons} />
-        <Stat label="修了したコース" value={started.filter((c) => c.progress.total > 0 && !c.progress.nextLesson).length} />
+        <Stat label="完了レッスン" value={completedLessons} />
+        <Stat label="修了コース" value={started.filter((c) => c.progress.total > 0 && !c.progress.nextLesson).length} />
         <Stat label="学習済みの記事" value={state.learnedArticleIds.size} />
       </dl>
 
@@ -137,7 +137,7 @@ async function LearningContent() {
 function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div className="flex flex-col gap-1 px-3 py-6">
-      <dt className="text-[0.7rem] tracking-[0.1em] text-ink-muted sm:text-xs">{label}</dt>
+      <dt className="text-[0.7rem] tracking-[0.04em] text-ink-muted sm:text-xs sm:tracking-[0.1em]">{label}</dt>
       <dd className="font-display text-3xl text-coffee">{value}</dd>
     </div>
   );

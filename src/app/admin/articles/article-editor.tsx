@@ -43,6 +43,20 @@ export function ArticleEditor({
   const [body, setBody] = useState(article?.body ?? "");
   const [tab, setTab] = useState<"write" | "preview">("write");
   const fe = state.fieldErrors ?? {};
+  // 送信後は送った値を初期値にする(エラー時に入力内容が消えないように)
+  const initial = state.values ?? {
+    title: article?.title ?? "",
+    slug: article?.slug ?? "",
+    status: article?.status ?? "draft",
+    categoryId: article?.category_id ?? "",
+    level: String(article?.level ?? 1),
+    readingMinutes: String(article?.reading_minutes ?? 3),
+    summary: article?.summary ?? "",
+    tags: article?.tags.join(", ") ?? "",
+    sources: article?.sources.join("\n") ?? "",
+    coverImageUrl: article?.cover_image_url ?? "",
+    coverImageAlt: article?.cover_image_alt ?? "",
+  };
 
   return (
     <form action={formAction} noValidate className="flex flex-col gap-7">
@@ -50,13 +64,13 @@ export function ArticleEditor({
       {state.saved || created ? <Notice tone="success">保存しました。</Notice> : null}
       <input type="hidden" name="id" value={article?.id ?? ""} />
 
-      <TextField label="タイトル" name="title" required defaultValue={article?.title} error={fe.title} maxLength={120} />
+      <TextField label="タイトル" name="title" required defaultValue={initial.title} error={fe.title} maxLength={120} />
       <div className="grid gap-6 md:grid-cols-2">
         <TextField
           label="スラッグ(URL)"
           name="slug"
           required
-          defaultValue={article?.slug}
+          defaultValue={initial.slug}
           error={fe.slug}
           hint="半角英小文字・数字・ハイフン。例:what-is-coffee"
           maxLength={80}
@@ -65,7 +79,7 @@ export function ArticleEditor({
           <label htmlFor="status" className="text-sm tracking-[0.08em]">
             公開状態
           </label>
-          <select id="status" name="status" defaultValue={article?.status ?? "draft"} className={SELECT}>
+          <select id="status" name="status" defaultValue={initial.status} className={SELECT}>
             <option value="draft">下書き(管理者のみ表示)</option>
             <option value="published">公開</option>
           </select>
@@ -76,7 +90,7 @@ export function ArticleEditor({
           <label htmlFor="categoryId" className="text-sm tracking-[0.08em]">
             カテゴリ<span className="ml-2 text-xs text-olive">必須</span>
           </label>
-          <select id="categoryId" name="categoryId" defaultValue={article?.category_id ?? ""} className={SELECT} aria-invalid={fe.categoryId ? true : undefined}>
+          <select id="categoryId" name="categoryId" defaultValue={initial.categoryId} className={SELECT} aria-invalid={fe.categoryId ? true : undefined}>
             <option value="" disabled>
               選んでください
             </option>
@@ -92,7 +106,7 @@ export function ArticleEditor({
           <label htmlFor="level" className="text-sm tracking-[0.08em]">
             レベル
           </label>
-          <select id="level" name="level" defaultValue={String(article?.level ?? 1)} className={SELECT}>
+          <select id="level" name="level" defaultValue={initial.level} className={SELECT}>
             {LEVELS.map((l) => (
               <option key={l.value} value={l.value}>
                 {l.en} {l.label}
@@ -107,11 +121,11 @@ export function ArticleEditor({
           inputMode="numeric"
           min={1}
           max={60}
-          defaultValue={article?.reading_minutes ?? 3}
+          defaultValue={initial.readingMinutes}
           error={fe.readingMinutes}
         />
       </div>
-      <TextAreaField label="概要" name="summary" defaultValue={article?.summary} error={fe.summary} maxLength={300} className="min-h-20" hint="一覧と記事冒頭に表示されます。300文字まで。" />
+      <TextAreaField label="概要" name="summary" defaultValue={initial.summary} error={fe.summary} maxLength={300} className="min-h-20" hint="一覧と記事冒頭に表示されます。300文字まで。" />
 
       <div className="flex flex-col gap-2">
         <div className="flex items-end justify-between gap-3">
@@ -157,21 +171,21 @@ export function ArticleEditor({
       <TextField
         label="タグ"
         name="tags"
-        defaultValue={article?.tags.join(", ")}
+        defaultValue={initial.tags}
         error={fe.tags}
         hint="カンマ区切り。例:アラビカ, 品種, 入門"
       />
       <TextAreaField
         label="参考にした資料"
         name="sources"
-        defaultValue={article?.sources.join("\n")}
+        defaultValue={initial.sources}
         error={fe.sources}
         className="min-h-24"
         hint="1行に1件。正確性のため、記事の根拠となる資料を記載してください。"
       />
       <div className="grid gap-6 md:grid-cols-2">
-        <TextField label="カバー画像の URL" name="coverImageUrl" type="url" defaultValue={article?.cover_image_url ?? ""} error={fe.coverImageUrl} hint="任意。https:// から始まる URL" />
-        <TextField label="カバー画像の説明(代替テキスト)" name="coverImageAlt" defaultValue={article?.cover_image_alt ?? ""} error={fe.coverImageAlt} />
+        <TextField label="カバー画像の URL" name="coverImageUrl" type="url" defaultValue={initial.coverImageUrl} error={fe.coverImageUrl} hint="任意。https:// から始まる URL" />
+        <TextField label="カバー画像の説明(代替テキスト)" name="coverImageAlt" defaultValue={initial.coverImageAlt} error={fe.coverImageAlt} />
       </div>
 
       <div className="flex justify-end border-t border-line pt-6">

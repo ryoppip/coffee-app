@@ -98,6 +98,12 @@
     letter-spacing: 0.12em;
     color: var(--color-olive);
   }
+
+  /* Cormorant Garamond の既定はオールドスタイル数字(1 が I、0 が O に見える)なので、揃った数字にする */
+  .font-display,
+  .eyebrow {
+    font-variant-numeric: lining-nums;
+  }
 }
 
 @utility animate-fade-up {

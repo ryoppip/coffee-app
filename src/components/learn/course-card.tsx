@@ -12,9 +12,12 @@ export function CourseCard({ course, progress, order }: { course: Course; progre
       className="group flex h-full flex-col gap-4 rounded-card border border-line bg-paper p-6 transition-colors duration-500 ease-calm hover:border-beige-deep md:p-7"
     >
       <div className="flex items-center justify-between gap-3">
-        <span className="eyebrow text-sm">
-          {order ? `Course ${String(order).padStart(2, "0")}` : course.theme}
-        </span>
+        {/* 英字の見出しは eyebrow、日本語のテーマは斜体にしない */}
+        {order ? (
+          <span className="eyebrow text-sm">{`Course ${String(order).padStart(2, "0")}`}</span>
+        ) : (
+          <span className="text-xs tracking-[0.12em] text-olive">{course.theme}</span>
+        )}
         <LevelBadge level={course.level} />
       </div>
       <h3 className="heading-serif text-lg text-coffee">{course.title}</h3>

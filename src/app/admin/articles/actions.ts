@@ -13,6 +13,8 @@ export type ArticleFormState = {
   error?: string;
   saved?: boolean;
   fieldErrors?: FieldErrors<ArticleFormField>;
+  /** 送信された値。React はフォーム送信後に入力欄を初期値へ戻すため、これを初期値にして入力内容を保つ */
+  values?: Record<ArticleFormField, string>;
 };
 
 const FIELDS = [
@@ -41,14 +43,14 @@ async function adminClient() {
 }
 
 export async function saveArticle(_prev: ArticleFormState, formData: FormData): Promise<ArticleFormState> {
-  const raw = Object.fromEntries(FIELDS.map((f) => [f, String(formData.get(f) ?? "")]));
+  const raw = Object.fromEntries(FIELDS.map((f) => [f, String(formData.get(f) ?? "")])) as Record<ArticleFormField, string>;
   const parsed = articleFormSchema.safeParse(raw);
   if (!parsed.success) {
-    return { error: "入力内容を確認してください。", fieldErrors: toFieldErrors(parsed.error) };
+    return { error: "入力内容を確認してください。", fieldErrors: toFieldErrors(parsed.error), values: raw };
   }
 
   const client = await adminClient();
-  if ("error" in client) return { error: client.error };
+  if ("error" in client) return { error: client.error, values: raw };
   const { supabase } = client;
   const v = parsed.data;
 
@@ -74,7 +76,7 @@ export async function saveArticle(_prev: ArticleFormState, formData: FormData): 
       .select("published_at")
       .eq("id", id)
       .maybeSingle();
-    if (readError || !current) return { error: "記事が見つかりませんでした。" };
+    if (readError || !current) return { error: "記事が見つかりませんでした。", values: raw };
     const { error } = await supabase
       .from("coffee_articles")
       .update({
@@ -82,27 +84,27 @@ export async function saveArticle(_prev: ArticleFormState, formData: FormData): 
         published_at: v.status === "published" ? (current.published_at ?? new Date().toISOString()) : current.published_at,
       })
       .eq("id", id);
-    if (error) return saveError(error.code);
+    if (error) return saveError(error.code, raw);
   } else {
     const { data, error } = await supabase
       .from("coffee_articles")
       .insert({ ...values, published_at: v.status === "published" ? new Date().toISOString() : null })
       .select("id")
       .single();
-    if (error) return saveError(error.code);
+    if (error) return saveError(error.code, raw);
     id = data.id;
   }
 
   updateTag(LEARNING_TAG);
   if (!v.id) redirect(`/admin/articles/${id}?created=1`);
-  return { saved: true };
+  return { saved: true, values: raw };
 }
 
-function saveError(code: string | undefined): ArticleFormState {
+function saveError(code: string | undefined, raw: Record<ArticleFormField, string>): ArticleFormState {
   if (code === "23505") {
-    return { error: "同じスラッグの記事がすでにあります。", fieldErrors: { slug: "このスラッグは使われています" } };
+    return { error: "同じスラッグの記事がすでにあります。", fieldErrors: { slug: "このスラッグは使われています" }, values: raw };
   }
-  return { error: "保存できませんでした。時間をおいて再度お試しください。" };
+  return { error: "保存できませんでした。時間をおいて再度お試しください。", values: raw };
 }
 
 export async function deleteArticle(formData: FormData): Promise<void> {

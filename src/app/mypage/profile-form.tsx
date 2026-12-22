@@ -18,14 +18,14 @@ export function ProfileForm({ displayName, bio }: { displayName: string; bio: st
         name="displayName"
         maxLength={40}
         required
-        defaultValue={displayName}
+        defaultValue={state.values?.displayName ?? displayName}
         error={state.fieldErrors?.displayName}
       />
       <TextAreaField
         label="自己紹介"
         name="bio"
         maxLength={400}
-        defaultValue={bio}
+        defaultValue={state.values?.bio ?? bio}
         error={state.fieldErrors?.bio}
         hint="好きな産地や、よく使う器具など。400文字まで。"
       />
