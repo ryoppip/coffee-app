@@ -8,7 +8,8 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url))
-const migrationPath = here('../migrations/20261221000000_initial_schema.sql')
+const migrationDir = here('../migrations/')
+const migrationFiles = readdirSync(migrationDir).filter((f) => f.endsWith('.sql')).sort()
 const seedDir = here('../seeds/')
 const seedFiles = readdirSync(seedDir).filter((f) => f.endsWith('.sql')).sort()
 const db = new PGlite({ extensions: { pg_trgm } })
@@ -30,12 +31,13 @@ create function storage.foldername(name text) returns text[] language sql immuta
   select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
 `
 await db.exec(stub)
-await db.exec(readFileSync(migrationPath, 'utf8'))
+for (const f of migrationFiles) await db.exec(readFileSync(migrationDir + f, 'utf8'))
 // seed は何度実行しても同じ結果になること(2回適用して確かめる)
 for (let i = 0; i < 2; i++) {
   for (const f of seedFiles) await db.exec(readFileSync(seedDir + f, 'utf8'))
 }
-console.log('✔ migration + seeds (x2) applied:', seedFiles.join(', '))
+console.log('✔ migrations applied:', migrationFiles.join(', '))
+console.log('✔ seeds (x2) applied:', seedFiles.join(', '))
 
 const A = '00000000-0000-0000-0000-00000000000a'
 const B = '00000000-0000-0000-0000-00000000000b'
@@ -87,6 +89,30 @@ await expectOk('internal article links in bodies point to existing articles', as
 await expectOk('every published article cites at least one source', async () => {
   const r = await q(`select slug from public.coffee_articles where cardinality(sources) = 0`)
   eq(r.rows, [], 'no sources')
+})
+
+// --- クイズの初期データ ---
+await expectOk('quiz seed: 81 published questions, 9 per category (3 per difficulty)', async () => {
+  eq((await q(`select count(*)::int n from public.quiz_questions where status = 'published'`)).rows[0].n, 81, 'questions')
+  const r = await q(`select c.slug, qq.difficulty, count(*)::int n from public.quiz_questions qq
+    join public.quiz_categories c on c.id = qq.category_id group by 1, 2 having count(*) <> 3`)
+  eq(r.rows, [], 'uneven category/difficulty')
+})
+await expectOk('quiz seed: multiple choice has 4 options, true/false has ○ and ×, exactly one correct', async () => {
+  const r = await q(`select qq.slug, qq.question_type, count(o.id)::int n, count(*) filter (where o.is_correct)::int correct,
+      string_agg(o.label, '' order by o.sort_order) labels
+    from public.quiz_questions qq join public.quiz_options o on o.question_id = qq.id group by qq.slug, qq.question_type`)
+  const bad = r.rows.filter((x) => x.correct !== 1 || (x.question_type === 'multiple_choice' ? x.n !== 4 : x.labels !== '○×'))
+  eq(bad, [], 'bad options')
+  eq(r.rows.length, 81, 'every question has options')
+})
+await expectOk('quiz seed: options within a question are distinct', async () => {
+  const r = await q(`select question_id, label from public.quiz_options group by 1, 2 having count(*) > 1`)
+  eq(r.rows, [], 'duplicate labels')
+})
+await expectOk('quiz seed: every question links to an existing article and has an explanation', async () => {
+  const r = await q(`select slug from public.quiz_questions where related_article_id is null or length(explanation) < 30`)
+  eq(r.rows, [], 'missing article/explanation')
 })
 
 await expectOk('profile auto-created with display_name', async () => {
@@ -186,7 +212,7 @@ await expectOk('anon sees only published articles', () => as(null, async () => {
 }))
 await expectFail('anon cannot read quiz_options.is_correct', () => as(null, () => q('select is_correct from public.quiz_options')))
 await expectOk('anon reads option labels', () => as(null, async () => {
-  eq((await q('select label from public.quiz_options order by sort_order')).rows.length, 2, 'labels')
+  eq((await q('select label from public.quiz_options where question_id = $1 order by sort_order', [questionId])).rows.length, 2, 'labels')
 }))
 await expectOk('anon answers without recording', () => as(null, async () => {
   const r = await q(`select * from public.answer_quiz_question($1, $2)`, [questionId, wrongId])

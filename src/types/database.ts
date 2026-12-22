@@ -1,6 +1,6 @@
 /**
  * Supabase データベースの型定義。
- * supabase/migrations/20261221000000_initial_schema.sql と一致させること。
+ * supabase/migrations/ 以下のマイグレーションと一致させること。
  * Supabase CLI を導入したら `supabase gen types typescript` の出力で置き換えてよい。
  */
 
@@ -145,6 +145,8 @@ export type QuizCategoryRow = Timestamps & {
 
 export type QuizQuestionRow = Timestamps & {
   id: string;
+  /** 初期データの識別子(20261222000000_quiz_question_slug.sql)。null 可 */
+  slug: string | null;
   category_id: string;
   difficulty: QuizDifficulty;
   question_type: QuizQuestionType;

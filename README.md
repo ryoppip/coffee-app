@@ -25,10 +25,13 @@ npm install
 
 1. [Supabase](https://supabase.com/dashboard) でプロジェクトを作成します。
 2. **SQL Editor** で次のファイルを順に実行します(シードは何度実行しても同じ結果になります)。
-   - `supabase/migrations/20261221000000_initial_schema.sql`(テーブル・RLS・ストレージ)
+   - `supabase/migrations/` のファイルを、ファイル名の順にすべて(テーブル・RLS・ストレージ)
+     - `20261221000000_initial_schema.sql`
+     - `20261222000000_quiz_question_slug.sql`(クイズの問題の識別子)
    - `supabase/seeds/01_categories.sql`(図鑑・クイズのカテゴリ)
    - `supabase/seeds/02_articles.sql`・`03_articles.sql`(図鑑記事33本と関連記事)
    - `supabase/seeds/04_courses.sql`(学習コース10・レッスン30。記事の後に実行)
+   - `supabase/seeds/05_quiz.sql`(クイズ81問。記事の後に実行)
    - Supabase CLI を使う場合は `supabase link` のあと `supabase db push` でも適用できます。
 3. **Authentication > URL Configuration** で次を設定します。
    - Site URL:`http://localhost:3000`(本番では Vercel の URL)
