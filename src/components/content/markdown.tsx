@@ -57,12 +57,12 @@ const components: Components = {
   },
   table: ({ children }) => (
     <div className="my-7 overflow-x-auto rounded-card border border-line">
-      <table className="w-full min-w-[32rem] border-collapse text-left text-sm">{children}</table>
+      <table className="w-full border-collapse text-left text-sm">{children}</table>
     </div>
   ),
   thead: ({ children }) => <thead className="bg-cream text-coffee">{children}</thead>,
-  th: ({ children }) => <th className="border-b border-line px-4 py-3 font-medium whitespace-nowrap">{children}</th>,
-  td: ({ children }) => <td className="border-b border-line/70 px-4 py-3 align-top leading-relaxed">{children}</td>,
+  th: ({ children }) => <th className="border-b border-line min-w-[5.5em] px-3 py-3 font-medium whitespace-nowrap sm:px-4">{children}</th>,
+  td: ({ children }) => <td className="min-w-[5.5em] border-b border-line/70 px-3 py-3 align-top leading-relaxed sm:px-4">{children}</td>,
   img: ({ src, alt }) =>
     typeof src === "string" ? (
       <span className="my-8 block">

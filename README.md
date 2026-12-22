@@ -24,9 +24,11 @@ npm install
 ### 3. Supabase の準備
 
 1. [Supabase](https://supabase.com/dashboard) でプロジェクトを作成します。
-2. **SQL Editor** で次の2つを順に実行します。
+2. **SQL Editor** で次のファイルを順に実行します(シードは何度実行しても同じ結果になります)。
    - `supabase/migrations/20261221000000_initial_schema.sql`(テーブル・RLS・ストレージ)
-   - `supabase/seed.sql`(初期データ)
+   - `supabase/seeds/01_categories.sql`(図鑑・クイズのカテゴリ)
+   - `supabase/seeds/02_articles.sql`・`03_articles.sql`(図鑑記事33本と関連記事)
+   - `supabase/seeds/04_courses.sql`(学習コース10・レッスン30。記事の後に実行)
    - Supabase CLI を使う場合は `supabase link` のあと `supabase db push` でも適用できます。
 3. **Authentication > URL Configuration** で次を設定します。
    - Site URL:`http://localhost:3000`(本番では Vercel の URL)
@@ -66,6 +68,8 @@ http://localhost:3000 を開きます。
 ### 管理者にする
 
 記事などのコンテンツ編集は `role = 'admin'` のユーザーだけが行えます。SQL Editor で設定します。
+管理者になると、マイページから **コンテンツ管理**(`/admin/articles`)を開き、図鑑記事の追加・編集・公開・削除ができます。
+コースとレッスンの編集画面はまだありません(SQL で編集してください)。
 
 ```sql
 update public.profiles set role = 'admin'

@@ -40,7 +40,10 @@ async function ArticleContent({ params }: Pick<PageProps<"/learn/articles/[slug]
   if (!article) notFound();
 
   const key = articleKey(article);
-  const [related, nextLevel] = await Promise.all([getRelatedArticles(key), getNextLevelArticles(key)]);
+  const [relatedAll, nextLevel] = await Promise.all([getRelatedArticles(key), getNextLevelArticles(key)]);
+  // 「もう一歩、深く」に出す記事は「あわせて読みたい」から除き、同じ記事が二度並ばないようにする
+  const nextIds = new Set(nextLevel.map((a) => a.id));
+  const related = relatedAll.filter((a) => !nextIds.has(a.id));
 
   return (
     <article className="py-14 md:py-20">

@@ -32,7 +32,7 @@ function transform(node: Blockquote): void {
   node.data = {
     ...node.data,
     hName: "aside",
-    hProperties: { "data-callout": type },
+    hProperties: { dataCallout: type }, // hast のプロパティ名(HTML では data-callout になる)
   };
 }
 
