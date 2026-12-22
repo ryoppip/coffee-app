@@ -242,7 +242,7 @@ function OptionButton({
       }`}
     >
       {trueFalse ? (
-        <span className="font-display text-3xl leading-none">{option.label}</span>
+        <span className="text-3xl leading-none">{option.label}</span>
       ) : (
         <>
           <span className="font-display w-5 shrink-0 text-lg text-coffee-soft">{MC_MARKS[index]}</span>
@@ -378,14 +378,15 @@ function QuizResult({
             return (
               <li key={q.id} className="rounded-card border border-line bg-paper p-5 md:p-6">
                 <div className="flex items-start gap-4">
-                  <span
-                    className={`font-display mt-0.5 shrink-0 text-2xl leading-none ${r?.isCorrect ? "text-olive" : "text-danger"}`}
-                    aria-label={r?.isCorrect ? "正解" : "不正解"}
-                  >
-                    {r?.isCorrect ? "○" : "×"}
-                  </span>
                   <div className="flex flex-1 flex-col gap-3">
-                    <p className="text-xs text-ink-muted">
+                    <p className="flex flex-wrap items-center gap-3 text-xs text-ink-muted">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 tracking-[0.1em] ${
+                          r?.isCorrect ? "bg-olive text-ivory" : "border border-danger/50 text-danger"
+                        }`}
+                      >
+                        {r?.isCorrect ? "正解" : "不正解"}
+                      </span>
                       第{i + 1}問 ・ {q.categoryName} ・ {difficultyLabel(q.difficulty)}
                     </p>
                     <p className="leading-[1.9]">{q.question}</p>
