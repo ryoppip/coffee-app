@@ -28,10 +28,12 @@ npm install
    - `supabase/migrations/` のファイルを、ファイル名の順にすべて(テーブル・RLS・ストレージ)
      - `20261221000000_initial_schema.sql`
      - `20261222000000_quiz_question_slug.sql`(クイズの問題の識別子)
+     - `20261223000000_cafes_source_rules.sql`(店舗:実在店舗は取得元必須などの制約)
    - `supabase/seeds/01_categories.sql`(図鑑・クイズのカテゴリ)
    - `supabase/seeds/02_articles.sql`・`03_articles.sql`(図鑑記事33本と関連記事)
    - `supabase/seeds/04_courses.sql`(学習コース10・レッスン30。記事の後に実行)
    - `supabase/seeds/05_quiz.sql`(クイズ81問。記事の後に実行)
+   - `supabase/seeds/06_cafes.sql`(店舗:サンプル8件と、取得元を確認した実在店舗8件)
    - Supabase CLI を使う場合は `supabase link` のあと `supabase db push` でも適用できます。
 3. **Authentication > URL Configuration** で次を設定します。
    - Site URL:`http://localhost:3000`(本番では Vercel の URL)
@@ -43,6 +45,17 @@ npm install
 
 > **本番公開前に必ず:** Confirm email をオンに戻し、**Authentication > Emails > SMTP Settings** で
 > Resend などの独自 SMTP を設定してください(標準の送信は本番利用を想定していません)。
+
+### 店舗データと地図について
+
+- 実在のお店は、各店の公式サイト、または県の観光連盟の記事で店名・住所を確かめたものだけを登録し、
+  `source_name`・`source_url`・`source_checked_on` に取得元と確認日を残します(DB の制約で必須)。
+  営業時間・定休日は変わりやすいため登録せず、画面では公式サイト・SNS を案内します。
+- `is_sample = true` のお店は画面確認用の架空の店舗です(店名に「(サンプル)」、番地なし)。
+- 地図は Leaflet + OpenStreetMap のタイル(API キー不要)。経路は Google マップの経路 URL を開きます(API キー不要)。
+  OpenStreetMap のタイルは[利用ポリシー](https://operations.osmfoundation.org/policies/tiles/)の範囲で使います。
+  利用者が増えたら、商用のタイル配信サービスへの切り替えを検討してください。
+- 緯度・経度は管理画面の「住所から位置を求める」で、国土地理院の住所検索から目安を入れられます。
 
 ### 4. 環境変数
 

@@ -1,0 +1,194 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { SampleBadge, ShopTypeChips } from "@/components/cafes/cafe-card";
+import { CafeMap } from "@/components/cafes/cafe-map";
+import { CafeFavoriteToggle } from "@/components/cafes/favorite-toggle";
+import { buttonClass } from "@/components/ui/button";
+import { Container } from "@/components/ui/container";
+import { LoadingState } from "@/components/ui/spinner";
+import { getCurrentUser } from "@/lib/auth/dal";
+import { type Cafe, getCafeBySlug, getFavoriteCafeIds } from "@/lib/cafes/cafes";
+import { directionsUrl, formatCheckedOn } from "@/lib/cafes/labels";
+
+export async function generateMetadata({ params }: PageProps<"/cafes/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const cafe = await getCafeBySlug(slug);
+  if (!cafe) return { title: "お店が見つかりません" };
+  return {
+    title: cafe.name,
+    description: cafe.description || `${cafe.prefecture}${cafe.city}のコーヒー店`,
+    robots: cafe.is_sample ? { index: false } : undefined,
+  };
+}
+
+export default function CafePage({ params }: PageProps<"/cafes/[slug]">) {
+  return (
+    <Suspense fallback={<LoadingState label="お店の情報を読み込んでいます" />}>
+      <CafeContent params={params} />
+    </Suspense>
+  );
+}
+
+async function CafeContent({ params }: Pick<PageProps<"/cafes/[slug]">, "params">) {
+  const { slug } = await params;
+  const [cafe, user, favorites] = await Promise.all([getCafeBySlug(slug), getCurrentUser(), getFavoriteCafeIds()]);
+  if (!cafe) notFound();
+  const location = cafe.latitude !== null && cafe.longitude !== null ? { latitude: cafe.latitude, longitude: cafe.longitude } : null;
+
+  return (
+    <article className="py-14 md:py-20">
+      <Container className="flex flex-col gap-10">
+        <nav aria-label="パンくずリスト" className="text-xs tracking-[0.1em] text-ink-muted">
+          <Link href="/cafes" className="hover:text-coffee">
+            カフェ・ロースター
+          </Link>
+          <span className="mx-2">/</span>
+          <Link href={`/cafes?prefecture=${encodeURIComponent(cafe.prefecture)}`} className="hover:text-coffee">
+            {cafe.prefecture}
+          </Link>
+          <span className="mx-2">/</span>
+          <span>{cafe.name}</span>
+        </nav>
+
+        {cafe.is_sample ? (
+          <p role="note" className="rounded-card border border-beige-deep bg-beige/40 px-5 py-4 text-sm leading-relaxed text-ink">
+            このお店は、画面を確かめるための<strong className="font-medium">架空のサンプル</strong>です。実在するお店ではありません。
+          </p>
+        ) : null}
+
+        <header className="flex flex-col gap-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-xs tracking-[0.12em] text-ink-muted">
+              {cafe.prefecture} {cafe.city}
+            </p>
+            {cafe.is_sample ? <SampleBadge /> : null}
+          </div>
+          <h1 className="heading-serif text-3xl leading-snug text-coffee md:text-4xl">{cafe.name}</h1>
+          <ShopTypeChips types={cafe.shop_types} />
+          {cafe.description ? <p className="max-w-2xl leading-loose text-ink">{cafe.description}</p> : null}
+          <div className="flex flex-wrap items-center gap-3">
+            <CafeFavoriteToggle cafeId={cafe.id} cafeName={cafe.name} initial={favorites?.has(cafe.id) ?? false} signedIn={Boolean(user)} />
+            {cafe.is_sample ? null : (
+              <a href={directionsUrl(cafe)} target="_blank" rel="noreferrer" className={buttonClass("primary", "md")}>
+                経路を調べる(Google マップ)
+              </a>
+            )}
+          </div>
+        </header>
+
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
+          <Details cafe={cafe} />
+          <div className="flex flex-col gap-2">
+            {location ? (
+              <>
+                <CafeMap
+                  cafes={[{ id: cafe.id, slug: cafe.slug, name: cafe.name, ...location, isSample: cafe.is_sample }]}
+                  linkToDetail={false}
+                  label={`${cafe.name}の地図`}
+                  className="h-80 md:h-96"
+                />
+                <p className="text-xs text-ink-muted">
+                  {cafe.is_sample ? "サンプルのため、市区町村の中心付近を表示しています。" : "ピンの位置は住所から求めた目安です。"}
+                </p>
+              </>
+            ) : (
+              <p className="rounded-card border border-line bg-cream px-5 py-8 text-center text-sm text-ink-muted">地図の位置はまだ登録されていません。</p>
+            )}
+          </div>
+        </div>
+
+        <Source cafe={cafe} />
+
+        <Link href="/cafes" className="self-start text-sm text-coffee underline underline-offset-4">
+          ← お店の一覧へ
+        </Link>
+      </Container>
+    </article>
+  );
+}
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="grid gap-1 border-b border-line py-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-4">
+      <dt className="text-xs tracking-[0.1em] text-ink-muted">{label}</dt>
+      <dd className="text-sm leading-relaxed text-ink">{children}</dd>
+    </div>
+  );
+}
+
+const EXTERNAL = "break-all text-coffee underline underline-offset-4";
+
+function Details({ cafe }: { cafe: Cafe }) {
+  const noHours = !cafe.business_hours && !cafe.regular_holiday;
+  return (
+    <dl className="border-t border-line">
+      <Row label="住所">{cafe.address || "未登録"}</Row>
+      <Row label="営業時間・定休日">
+        {noHours ? (
+          <span>
+            変わることがあるため掲載していません。
+            {cafe.website_url || cafe.instagram_url ? "公式サイト・公式 SNS でご確認ください。" : "お出かけ前にお店の最新情報をご確認ください。"}
+          </span>
+        ) : (
+          <span className="flex flex-col gap-1">
+            {cafe.business_hours ? <span>営業時間:{cafe.business_hours}</span> : null}
+            {cafe.regular_holiday ? <span>定休日:{cafe.regular_holiday}</span> : null}
+          </span>
+        )}
+      </Row>
+      {cafe.features.length > 0 ? (
+        <Row label="特徴">
+          <ul className="flex flex-wrap gap-1.5">
+            {cafe.features.map((f) => (
+              <li key={f} className="rounded-full border border-line px-2.5 py-0.5 text-xs text-ink-muted">
+                {f}
+              </li>
+            ))}
+          </ul>
+        </Row>
+      ) : null}
+      <Row label="公式サイト">
+        {cafe.website_url ? (
+          <a href={cafe.website_url} target="_blank" rel="noreferrer" className={EXTERNAL}>
+            {cafe.website_url}
+          </a>
+        ) : (
+          "登録されていません"
+        )}
+      </Row>
+      {cafe.instagram_url ? (
+        <Row label="Instagram">
+          <a href={cafe.instagram_url} target="_blank" rel="noreferrer" className={EXTERNAL}>
+            {cafe.instagram_url.replace(/^https:\/\/(www\.)?instagram\.com\//, "@").replace(/\/$/, "")}
+          </a>
+        </Row>
+      ) : null}
+    </dl>
+  );
+}
+
+function Source({ cafe }: { cafe: Cafe }) {
+  const checked = formatCheckedOn(cafe.source_checked_on);
+  return (
+    <aside aria-labelledby="cafe-source" className="flex max-w-3xl flex-col gap-2 rounded-card border border-line bg-cream/60 p-5 text-xs leading-relaxed text-ink-muted">
+      <h2 id="cafe-source" className="text-sm tracking-[0.08em] text-coffee">
+        掲載情報の取得元
+      </h2>
+      <p>
+        {cafe.source_url ? (
+          <a href={cafe.source_url} target="_blank" rel="noreferrer" className="break-all text-coffee underline underline-offset-4">
+            {cafe.source_name}
+          </a>
+        ) : (
+          cafe.source_name
+        )}
+        {checked ? `(${checked}に確認)` : null}
+      </p>
+      {cafe.is_sample ? null : (
+        <p>確認した時点の情報です。閉店・移転などで変わっている場合があります。</p>
+      )}
+    </aside>
+  );
+}

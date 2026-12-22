@@ -68,7 +68,7 @@ supabase/
 | | `user_learned_articles` / `user_favorite_articles` | 学習済み・お気に入り |
 | クイズ | `quiz_categories` / `quiz_questions` / `quiz_options` | 4択・○×、難易度3段階 |
 | | `quiz_attempts` / `quiz_answers` | 挑戦と回答(正答率・苦手分析の元データ) |
-| 店舗 | `cafes` / `user_favorite_cafes` | 4県限定。取得元 `source_name` 必須、`is_sample` でサンプルを区別 |
+| 店舗 | `cafes` / `user_favorite_cafes` | 4県限定。取得元 `source_name` 必須、`is_sample` でサンプルを区別。実在店舗は `source_url`・`source_checked_on` も必須(制約)、種別は4種、緯度・経度は両方そろえる |
 | 記録 | `tasting_notes` | 5段階評価7項目、写真、キーワード検索 |
 | | `brewing_recipes` / `brewing_recipe_pours` | 抽出比率 `brew_ratio` を自動計算、注湯ごとの湯量は子テーブル |
 | | `green_beans` | 豆ごとの記録管理(将来の仕入れ・在庫管理の起点) |
@@ -90,6 +90,8 @@ supabase/
   4択の選択肢は毎回並べ替える。ログイン中は最初の回答で `quiz_attempts` を作り、回答ごとに記録する。
   正答率・苦手カテゴリ(3問以上回答し正答率80%未満、低い順に2つ)・再挑戦の対象(最後の回答が不正解の問題)は
   `quiz_answers` から集計する。
+- 店舗:公開中の店舗をまとめてキャッシュし(タグ `cafes`)、キーワード・県・市区町村・種類の絞り込みはアプリ側で行う。
+  地図は Leaflet + OpenStreetMap、経路は Google マップの経路 URL。営業時間は実在店舗では登録しない。
 - ストレージ:`user-photos`(非公開、`<user_id>/` 配下のみ本人が操作)、`content-images`(公開、管理者のみ書き込み)。
 
 検証は `npm run test:db`(PGlite 上でマイグレーションを適用し、35 項目の RLS 等を確認)。
@@ -110,6 +112,6 @@ supabase/
 | PHASE 1 | 基盤:DB 設計、Supabase 接続、認証、共通レイアウト、ブランドデザイン、ホーム | 完了 |
 | PHASE 2 | 図鑑・カテゴリ・検索・記事詳細・学習コース・進捗・管理画面(記事) | 完了(コース・レッスンの管理画面は未実装) |
 | PHASE 3 | クイズ(出題・正誤判定・解説・履歴・正答率・苦手分析・再挑戦) | 完了(問題の管理画面は未実装) |
-| PHASE 4 | カフェ・ロースター検索 | 未着手 |
+| PHASE 4 | カフェ・ロースター検索(一覧・地図・エリア/店名検索・詳細・お気に入り・経路・管理画面) | 実装済み(本番 DB への反映と画面確認待ち) |
 | PHASE 5 | テイスティングノート・抽出レシピ・焙煎ラボ | 未着手 |
 | PHASE 6 | マイページ統合・品質確認 | 未着手 |
