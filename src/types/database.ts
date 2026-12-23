@@ -12,6 +12,17 @@ export type QuizDifficulty = "beginner" | "intermediate" | "advanced";
 export type QuizQuestionType = "multiple_choice" | "true_false";
 export type QuizMode = "category" | "difficulty" | "random" | "retry";
 export type Prefecture = "愛知県" | "岐阜県" | "三重県" | "静岡県";
+export type Brewer =
+  | "hario_v60"
+  | "kalita_wave"
+  | "origami"
+  | "chemex"
+  | "french_press"
+  | "aeropress"
+  | "clever"
+  | "espresso"
+  | "siphon"
+  | "other";
 export type RoastLevel =
   | "light"
   | "cinnamon"
@@ -260,7 +271,7 @@ export type BrewingRecipeRow = Timestamps & {
   user_id: string;
   name: string;
   bean_name: string | null;
-  brewer: string;
+  brewer: Brewer;
   dose_g: number;
   water_g: number;
   water_temp_c: number | null;

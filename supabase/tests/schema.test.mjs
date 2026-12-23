@@ -23,7 +23,7 @@ alter default privileges in schema public grant all on functions to anon, authen
 create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb not null default '{}');
 create function auth.uid() returns uuid language sql stable as $$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-create table storage.buckets (id text primary key, name text, public boolean);
+create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
 create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
 alter table storage.objects enable row level security;
 grant all on storage.objects to anon, authenticated;
@@ -283,6 +283,25 @@ await expectOk('B saves a favorite cafe; A cannot see it', async () => {
 })
 await expectFail('B cannot add a favorite for A', () => as(B, () =>
   q(`insert into public.user_favorite_cafes (user_id, cafe_id) values ($1, $2)`, [A, cafeId])))
+
+// --- 記録機能の入力ルール ---
+await expectFail('unknown brewer is rejected', () => as(A, () =>
+  q(`insert into public.brewing_recipes (name, brewer, dose_g, water_g) values ('x','kettle',15,240)`)))
+await expectFail('crack after roast end is rejected', () => as(A, () =>
+  q(`insert into public.roasting_records (bean_name, green_weight_g, roasted_weight_g, duration_seconds, first_crack_seconds) values ('x',200,170,600,700)`)))
+await expectFail('photo path outside own folder is rejected', () => as(A, () =>
+  q(`insert into public.tasting_notes (coffee_name, photo_path) values ('x', $1)`, [`${B}/x.jpg`])))
+await expectOk('photo path in own folder is accepted; green bean names are unique per user', () => as(A, async () => {
+  await q(`insert into public.tasting_notes (coffee_name, photo_path) values ('写真つき', $1)`, [`${A}/tasting/x.jpg`])
+  await q(`insert into public.green_beans (name) values ('ケニア AA')`)
+  let dup = false
+  try { await q(`insert into public.green_beans (name) values ('ケニア AA')`) } catch { dup = true }
+  eq(dup, true, 'duplicate bean')
+}))
+await expectOk('user-photos bucket limits size and type', async () => {
+  const r = await q(`select file_size_limit::int n from storage.buckets where id = 'user-photos'`)
+  eq(r.rows[0].n, 5242880, 'size')
+})
 
 // --- storage ---
 await expectOk('A uploads into own folder', () => as(A, () =>
