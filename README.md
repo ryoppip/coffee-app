@@ -31,6 +31,8 @@ npm install
      - `20261221000000_initial_schema.sql`
      - `20261222000000_quiz_question_slug.sql`(クイズの問題の識別子)
      - `20261223000000_cafes_source_rules.sql`(店舗:実在店舗は取得元必須などの制約)
+     - `20261224000000_rename_brand_coffee_roads.sql`(記事などの旧アプリ名を COFFEE ROADS に置き換え)
+     - `20261225000000_records_rules.sql`(記録:抽出器具の一覧・ハゼの時間・写真の保存先と容量・生豆名の重複防止)
    - `supabase/seeds/01_categories.sql`(図鑑・クイズのカテゴリ)
    - `supabase/seeds/02_articles.sql`・`03_articles.sql`(図鑑記事33本と関連記事)
    - `supabase/seeds/04_courses.sql`(学習コース10・レッスン30。記事の後に実行)
@@ -113,5 +115,13 @@ where id = (select id from auth.users where email = 'you@example.com');
 
 ## 写真について
 
-ホームのビジュアルは現在 CSS で描いた珈琲のイラストです(`src/components/home/hero-visual.tsx`)。
+ホームのビジュアルは現在 SVG で描いた「コーヒーベルト」の図版です(`src/components/home/hero-visual.tsx`)。
 写真素材を用意したら `public/images/` に置き、`next/image` で差し替えてください。
+
+### 記録に添える写真
+
+テイスティングノート・抽出レシピ・焙煎記録の写真は、Supabase Storage の非公開バケット `user-photos` に
+`<ユーザーID>/<種類>/<ランダムな名前>` で保存し、本人だけが署名付き URL(1時間有効)で表示します。
+ブラウザで長辺 1600px の JPEG に縮小してから送るため、通常のスマートフォンの写真でも上限内に収まります。
+上限はサーバー側で 4MB(Server Action の受信上限 `next.config.ts` の `bodySizeLimit: "4.4mb"` と、
+Vercel の 4.5MB の制限に合わせています)、バケット側で 5MB・JPEG/PNG/WebP のみです。

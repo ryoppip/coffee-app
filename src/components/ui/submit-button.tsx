@@ -8,14 +8,15 @@ type SubmitButtonProps = {
   children: React.ReactNode;
   pendingLabel: string;
   variant?: "primary" | "secondary";
+  size?: "md" | "lg";
   className?: string;
 };
 
 /** フォーム送信中は無効化し、送信中の文言とスピナーを表示する */
-export function SubmitButton({ children, pendingLabel, variant = "primary", className = "" }: SubmitButtonProps) {
+export function SubmitButton({ children, pendingLabel, variant = "primary", size = "lg", className = "" }: SubmitButtonProps) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} aria-disabled={pending} className={buttonClass(variant, "lg", className)}>
+    <button type="submit" disabled={pending} aria-disabled={pending} className={buttonClass(variant, size, className)}>
       {pending ? (
         <>
           <Spinner />
