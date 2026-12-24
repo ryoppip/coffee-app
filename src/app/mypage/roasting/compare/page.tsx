@@ -18,7 +18,7 @@ export default function ComparePage({ searchParams }: PageProps<"/mypage/roastin
   return (
     <Container className="flex flex-col gap-10 py-14 md:py-20">
       <RecordBreadcrumb items={[{ href: "/mypage/roasting", label: "焙煎ラボ" }, { label: "条件の比較" }]} />
-      <SectionHeading as="h1" eyebrow="Compare roasts" title="焙煎条件を比べる" description="記録を並べて、条件の違いと結果の違いを見比べます。" />
+      <SectionHeading as="h1" eyebrow="焙煎の比較" title="焙煎条件を比べる" description="記録を並べて、条件の違いと結果の違いを見比べます。" />
       <Suspense fallback={<LoadingState />}>
         <Compare searchParams={searchParams} />
       </Suspense>

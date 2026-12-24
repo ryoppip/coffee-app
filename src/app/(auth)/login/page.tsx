@@ -21,7 +21,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
     <div className="flex flex-col gap-10">
       <SectionHeading
         as="h1"
-        eyebrow="Sign in"
+        eyebrow="ログイン"
         title="おかえりなさい"
         description="学びの続きや、これまでの記録はログイン後にご覧いただけます。"
       />

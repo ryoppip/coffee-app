@@ -22,7 +22,7 @@ export default function RecipesPage({ searchParams }: PageProps<"/mypage/recipes
       <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <SectionHeading
           as="h1"
-          eyebrow="Brewing recipes"
+          eyebrow="抽出の記録"
           title="抽出レシピ"
           description="粉量・湯量・湯温・注ぎ方を残して、理想の一杯への条件を探ります。抽出比率は自動で計算します。"
         />
@@ -128,7 +128,7 @@ async function RecipeList({ searchParams }: Pick<PageProps<"/mypage/recipes">, "
                 </div>
                 <div className="flex items-end justify-between gap-3 border-t border-dashed border-line pt-4">
                   <div>
-                    <p className="font-mono text-[0.6rem] tracking-[0.16em] text-ink-muted uppercase">Ratio</p>
+                    <p className="font-mono text-[0.6rem] tracking-[0.16em] text-ink-muted uppercase">抽出比率</p>
                     <p className="font-display text-3xl leading-none text-coffee">{formatRatio(r.brew_ratio)}</p>
                   </div>
                   <dl className="grid grid-cols-2 gap-x-4 gap-y-0.5 text-right text-xs text-ink-muted">

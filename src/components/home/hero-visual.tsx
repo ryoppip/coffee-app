@@ -96,7 +96,6 @@ export function HeroVisual() {
     <figure className="relative flex flex-col overflow-hidden rounded-card border border-coffee/20 bg-paper shadow-[0_1px_0_rgba(58,37,25,0.06),0_24px_48px_-32px_rgba(58,37,25,0.35)]">
       {/* 図版の見出し */}
       <div className="flex flex-col gap-1.5 border-b border-coffee/15 px-5 py-4">
-        <span className="font-mono text-[0.6rem] tracking-[0.2em] text-ink-muted uppercase">Plate 01 — The Coffee Belt</span>
         <span className="heading-serif text-lg text-coffee">コーヒーベルト ― 珈琲が育つ地域</span>
         <span className="text-xs leading-relaxed text-ink-muted">
           珈琲の木は、赤道をはさむ北緯25°〜南緯25°の帯でおもに育ちます。主な産地から、日本で飲む一杯までの道のりを描きました。
@@ -200,7 +199,6 @@ export function HeroVisual() {
               className={`flex flex-col gap-0.5 px-4 py-3 ${i > 0 ? "sm:border-l" : ""} ${i % 2 === 1 ? "border-l" : ""} ${i >= 2 ? "border-t sm:border-t-0" : ""} border-coffee/10`}
             >
               <span className="text-xs text-coffee">
-                <span className="mr-1.5 font-mono text-[0.6rem] text-terracotta">{String(i + 1).padStart(2, "0")}</span>
                 {o.name}
               </span>
               <span className="font-mono text-[0.6rem] tracking-[0.1em] text-ink-muted">{o.lat}</span>

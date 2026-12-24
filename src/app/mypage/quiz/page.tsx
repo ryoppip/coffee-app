@@ -24,7 +24,7 @@ export default function MyQuizPage() {
       </Link>
       <SectionHeading
         as="h1"
-        eyebrow="Quiz"
+        eyebrow="クイズ"
         title="クイズの記録"
         description="正答率と、カテゴリ・難易度ごとの得意不得意、これまでの挑戦の履歴です。"
       />

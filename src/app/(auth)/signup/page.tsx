@@ -12,7 +12,7 @@ export default function SignupPage() {
     <div className="flex flex-col gap-10">
       <SectionHeading
         as="h1"
-        eyebrow="Create account"
+        eyebrow="新規登録"
         title="はじめまして"
         description="登録すると、学習の進み具合や味わいの記録、抽出レシピや焙煎の記録を残せるようになります。"
       />

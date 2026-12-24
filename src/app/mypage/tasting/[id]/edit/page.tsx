@@ -45,7 +45,7 @@ async function EditTasting({ params }: Pick<PageProps<"/mypage/tasting/[id]/edit
   return (
     <>
       <RecordBreadcrumb items={[{ href: "/mypage/tasting", label: "テイスティングノート" }, { href: `/mypage/tasting/${note.id}`, label: note.coffee_name }, { label: "編集" }]} />
-      <SectionHeading as="h1" eyebrow="Edit tasting note" title="記録を編集する" />
+      <SectionHeading as="h1" eyebrow="記録の編集" title="記録を編集する" />
       <TastingForm key={freshFormKey()} note={note} photoUrl={photoUrl} today={todayInTokyo()} />
     </>
   );

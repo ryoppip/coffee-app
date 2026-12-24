@@ -24,7 +24,7 @@ export default function LearnPage() {
       <section className="flex flex-col gap-8">
         <SectionHeading
           as="h1"
-          eyebrow="Learn"
+          eyebrow="学ぶ"
           title="珈琲を、学ぶ"
           description="基礎知識から焙煎・抽出の理論まで。一杯の向こう側にあることを、少しずつ知っていくための場所です。"
         />
@@ -50,7 +50,7 @@ async function CoursesSection() {
     <section aria-labelledby="courses-heading" className="flex flex-col gap-8">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <SectionHeading
-          eyebrow="Courses"
+          eyebrow="学習コース"
           title={<span id="courses-heading">学習コース</span>}
           description="入門から専門まで、おすすめの順に並べています。上から順に進めると、基礎から応用へ自然につながります。"
         />
@@ -64,9 +64,9 @@ async function CoursesSection() {
         <EmptyState title="コースを準備しています">公開までもう少しお待ちください。</EmptyState>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {courses.slice(0, 3).map((course, i) => (
+          {courses.slice(0, 3).map((course) => (
             <li key={course.id}>
-              <CourseCard course={course} order={i + 1} />
+              <CourseCard course={course} />
             </li>
           ))}
         </ul>
@@ -80,7 +80,7 @@ async function CategoriesSection() {
   return (
     <section aria-labelledby="categories-heading" className="flex flex-col gap-8">
       <SectionHeading
-        eyebrow="Encyclopedia"
+        eyebrow="図鑑"
         title={<span id="categories-heading">コーヒー図鑑</span>}
         description="知りたいことから、自由に。カテゴリごとに入門から専門までの記事を揃えています。"
       />
@@ -88,14 +88,13 @@ async function CategoriesSection() {
         <EmptyState title="図鑑を準備しています">公開までもう少しお待ちください。</EmptyState>
       ) : (
         <ul className="grid gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
-          {categories.map((c, i) => (
+          {categories.map((c) => (
             <li key={c.id} className="bg-ivory">
               <Link
                 href={`/learn/articles?category=${c.slug}`}
                 className="group flex h-full flex-col gap-2 p-6 transition-colors duration-500 hover:bg-paper"
               >
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="font-display text-xl text-beige-deep">{String(i + 1).padStart(2, "0")}</span>
+                <div className="flex items-baseline justify-end gap-3">
                   <span className="text-xs text-ink-muted">{counts[c.id] ?? 0} 記事</span>
                 </div>
                 <h3 className="heading-serif text-[1.05rem] text-coffee">{c.name}</h3>
@@ -119,7 +118,7 @@ function GridFiller({ count }: { count: number }) {
   const lg = fillLg === 2 ? "lg:flex lg:col-span-2" : fillLg === 1 ? "lg:flex lg:col-span-1" : "lg:hidden";
   return (
     <li aria-hidden="true" className={`bg-grid hidden items-end justify-between gap-3 bg-paper p-6 font-mono text-[0.62rem] tracking-[0.2em] text-ink-muted uppercase ${sm} ${lg}`}>
-      <span>More routes ahead</span>
+      <span>道はこれからも続きます</span>
       <span className="text-terracotta">→</span>
     </li>
   );
@@ -131,7 +130,7 @@ async function FeaturedSection() {
   return (
     <section aria-labelledby="featured-heading" className="flex flex-col gap-8">
       <SectionHeading
-        eyebrow="For beginners"
+        eyebrow="はじめての方へ"
         title={<span id="featured-heading">はじめての方へ</span>}
         description="まずはここから。専門用語をなるべく使わずに、珈琲の基本を解説しています。"
       />

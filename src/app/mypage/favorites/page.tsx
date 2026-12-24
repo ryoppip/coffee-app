@@ -21,7 +21,7 @@ export default function FavoritesPage() {
       <Link href="/mypage" className="text-xs tracking-[0.1em] text-ink-muted hover:text-coffee">
         ← マイページ
       </Link>
-      <SectionHeading as="h1" eyebrow="Favorites" title="お気に入り" description="あとで読み返したい記事や、行ってみたいお店を、ここにまとめています。" />
+      <SectionHeading as="h1" eyebrow="お気に入り" title="お気に入り" description="あとで読み返したい記事や、行ってみたいお店を、ここにまとめています。" />
       <Suspense fallback={<LoadingState label="お気に入りを読み込んでいます" />}>
         <FavoritesContent />
       </Suspense>

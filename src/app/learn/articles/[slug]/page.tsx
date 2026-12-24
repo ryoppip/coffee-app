@@ -107,9 +107,9 @@ async function ArticleContent({ params }: Pick<PageProps<"/learn/articles/[slug]
       {nextLevel.length > 0 || related.length > 0 ? (
         <Container className="mt-20 flex flex-col gap-14">
           {nextLevel.length > 0 ? (
-            <ArticleGroup eyebrow="Next step" title="もう一歩、深く" articles={nextLevel} />
+            <ArticleGroup eyebrow="次の一歩" title="もう一歩、深く" articles={nextLevel} />
           ) : null}
-          {related.length > 0 ? <ArticleGroup eyebrow="Related" title="あわせて読みたい" articles={related} /> : null}
+          {related.length > 0 ? <ArticleGroup eyebrow="関連する記事" title="あわせて読みたい" articles={related} /> : null}
         </Container>
       ) : null}
     </article>

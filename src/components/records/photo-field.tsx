@@ -84,7 +84,7 @@ export function PhotoField({ currentUrl = null, error }: Props) {
             <Image src={shown} alt="選んだ写真" fill unoptimized sizes="224px" className="object-cover" />
           ) : (
             <span className="bg-grid absolute inset-0 flex items-center justify-center font-mono text-[0.62rem] tracking-[0.2em] text-ink-muted uppercase">
-              No photo
+              写真なし
             </span>
           )}
         </div>

@@ -68,7 +68,7 @@ export function RoastForm({ roast, photoUrl, today, beanNames, preset }: Props) 
       <input type="hidden" name="id" value={roast?.id ?? ""} />
 
       <fieldset className="flex flex-col gap-6">
-        <legend className="eyebrow mb-5">01 — Green beans</legend>
+        <legend className="eyebrow mb-5">生豆</legend>
         <TextField
           label="豆の名前"
           name="beanName"
@@ -101,7 +101,7 @@ export function RoastForm({ roast, photoUrl, today, beanNames, preset }: Props) 
       </fieldset>
 
       <fieldset className="flex flex-col gap-6 border-t border-line pt-8">
-        <legend className="eyebrow mb-5">02 — Roast</legend>
+        <legend className="eyebrow mb-5">焙煎</legend>
         <div className="grid gap-6 md:grid-cols-2">
           <TextField label="焙煎日" name="roastedOn" type="date" required defaultValue={v.roastedOn} error={fe.roastedOn} />
           <TextField label="焙煎機" name="roasterMachine" defaultValue={v.roasterMachine} error={fe.roasterMachine} maxLength={100} hint="例:手網、フジローヤル 1kg" />
@@ -142,7 +142,7 @@ export function RoastForm({ roast, photoUrl, today, beanNames, preset }: Props) 
       </fieldset>
 
       <fieldset className="flex flex-col gap-6 border-t border-line pt-8">
-        <legend className="eyebrow mb-5">03 — Result</legend>
+        <legend className="eyebrow mb-5">結果と評価</legend>
         <ScoreInput name="rating" label="焙煎後の評価(1 = いまひとつ、5 = とても良い)" defaultValue={v.rating} error={fe.rating} />
         <TextAreaField label="焙煎メモ" name="notes" defaultValue={v.notes} error={fe.notes} maxLength={4000} hint="火力の変化、香りの移り変わり、次に試したいことなど。" />
         <PhotoField currentUrl={photoUrl} error={fe.photo} />

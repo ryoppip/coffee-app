@@ -15,7 +15,7 @@ export default function NewArticlePage() {
       <Link href="/admin/articles" className="text-xs tracking-[0.1em] text-ink-muted hover:text-coffee">
         ← 記事の一覧へ
       </Link>
-      <SectionHeading as="h1" eyebrow="New article" title="新しい記事を書く" />
+      <SectionHeading as="h1" eyebrow="新しい記事" title="新しい記事を書く" />
       <Suspense fallback={<LoadingState />}>
         <NewArticleForm />
       </Suspense>

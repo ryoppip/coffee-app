@@ -45,7 +45,7 @@ async function EditRecipe({ params, searchParams }: PageProps<"/mypage/recipes/[
   return (
     <>
       <RecordBreadcrumb items={[{ href: "/mypage/recipes", label: "抽出レシピ" }, { href: `/mypage/recipes/${recipe.id}`, label: recipe.name }, { label: "編集" }]} />
-      <SectionHeading as="h1" eyebrow="Edit recipe" title="レシピを編集する" />
+      <SectionHeading as="h1" eyebrow="レシピの編集" title="レシピを編集する" />
       <RecipeForm key={freshFormKey()} recipe={recipe} photoUrl={photoUrl} copied={copied === "1"} />
     </>
   );

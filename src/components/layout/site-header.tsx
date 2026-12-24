@@ -10,8 +10,8 @@ export function SiteHeader() {
       {/* 地図帳の柱のような細い帯 */}
       <div className="hidden border-b border-coffee/10 bg-coffee text-ivory/80 md:block">
         <div className="mx-auto flex h-7 max-w-6xl items-center justify-between px-8 font-mono text-[0.62rem] tracking-[0.2em] uppercase">
-          <span>An atlas for coffee lovers</span>
-          <span aria-hidden="true">N 35°10′ · E 136°54′ — Tokai Route</span>
+          <span>珈琲を愛する人のための地図帳</span>
+          <span aria-hidden="true">東海ルート 北緯35°10′・東経136°54′</span>
         </div>
       </div>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 md:h-[4.5rem] md:px-8">

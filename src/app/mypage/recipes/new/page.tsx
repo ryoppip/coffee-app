@@ -14,7 +14,7 @@ export default function NewRecipePage() {
   return (
     <Container width="narrow" className="flex flex-col gap-10 py-14 md:py-20">
       <RecordBreadcrumb items={[{ href: "/mypage/recipes", label: "抽出レシピ" }, { label: "新しいレシピ" }]} />
-      <SectionHeading as="h1" eyebrow="New recipe" title="レシピを記録する" description="レシピ名・器具・粉量・湯量があれば保存できます。ほかの項目はわかる範囲で。" />
+      <SectionHeading as="h1" eyebrow="新しいレシピ" title="レシピを記録する" description="レシピ名・器具・粉量・湯量があれば保存できます。ほかの項目はわかる範囲で。" />
       <Suspense fallback={<LoadingState />}>
         <NewRecipe />
       </Suspense>

@@ -87,7 +87,7 @@ export function RecipeForm({ recipe, photoUrl, copied = false }: { recipe: Edita
       <input type="hidden" name="id" value={recipe?.id ?? ""} />
 
       <fieldset className="flex flex-col gap-6">
-        <legend className="eyebrow mb-5">01 — Recipe</legend>
+        <legend className="eyebrow mb-5">レシピ</legend>
         <TextField label="レシピ名" name="name" required defaultValue={v.name} error={fe.name} maxLength={100} hint="例:朝のV60 浅煎り用" />
         <div className="grid gap-6 md:grid-cols-2">
           <TextField label="使用する豆" name="beanName" defaultValue={v.beanName} error={fe.beanName} maxLength={100} />
@@ -107,7 +107,7 @@ export function RecipeForm({ recipe, photoUrl, copied = false }: { recipe: Edita
       </fieldset>
 
       <fieldset className="flex flex-col gap-6 border-t border-line pt-8">
-        <legend className="eyebrow mb-5">02 — Parameters</legend>
+        <legend className="eyebrow mb-5">抽出の条件</legend>
         <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-start">
           <TextField label="コーヒー粉量(g)" name="doseG" required inputMode="decimal" value={dose} onChange={(e) => setDose(e.target.value)} error={fe.doseG} />
           <TextField label="お湯の量(g)" name="waterG" required inputMode="decimal" value={water} onChange={(e) => setWater(e.target.value)} error={fe.waterG} />
@@ -135,7 +135,7 @@ export function RecipeForm({ recipe, photoUrl, copied = false }: { recipe: Edita
       </fieldset>
 
       <fieldset className="flex flex-col gap-5 border-t border-line pt-8">
-        <legend className="eyebrow mb-5">03 — Pours</legend>
+        <legend className="eyebrow mb-5">注湯</legend>
         <p className="text-xs leading-relaxed text-ink-muted">注湯ごとの湯量を記録します。行の数が注湯回数になります(蒸らしの湯も1回目として数えます)。</p>
         {pours.length > 0 ? (
           <ol className="flex flex-col gap-2">
@@ -194,7 +194,7 @@ export function RecipeForm({ recipe, photoUrl, copied = false }: { recipe: Edita
       </fieldset>
 
       <fieldset className="flex flex-col gap-6 border-t border-line pt-8">
-        <legend className="eyebrow mb-5">04 — Notes</legend>
+        <legend className="eyebrow mb-5">メモ</legend>
         <TextAreaField label="抽出方法" name="brewMethod" defaultValue={v.brewMethod} error={fe.brewMethod} maxLength={2000} className="min-h-24" hint="手順や、注ぐときに気をつけたこと。" />
         <TextAreaField label="味の特徴" name="flavorNotes" defaultValue={v.flavorNotes} error={fe.flavorNotes} maxLength={1000} className="min-h-20" />
         <TextAreaField label="コメント" name="comment" defaultValue={v.comment} error={fe.comment} maxLength={2000} className="min-h-20" hint="次に変えてみたいことなど。" />

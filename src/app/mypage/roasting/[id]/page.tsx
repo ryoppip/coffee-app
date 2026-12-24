@@ -116,7 +116,7 @@ async function RoastDetail({ params, searchParams }: PageProps<"/mypage/roasting
 
       <header className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div className="flex flex-col gap-3">
-          <p className="eyebrow">Roasted {formatDate(r.roasted_on)}</p>
+          <p className="eyebrow">{formatDate(r.roasted_on)}の焙煎</p>
           <h1 className="heading-serif text-[1.75rem] leading-snug text-coffee md:text-[2.2rem]">{r.bean_name}</h1>
           <p className="text-sm text-ink-muted">{[r.country, r.region, r.variety, r.process].filter(Boolean).join(" ・ ") || "産地の情報は未記入です"}</p>
         </div>
@@ -134,7 +134,7 @@ async function RoastDetail({ params, searchParams }: PageProps<"/mypage/roasting
         <div className="flex flex-col gap-8">
           <section aria-label="重量の変化" className="grid grid-cols-3 overflow-hidden rounded-card border border-coffee/20 bg-paper sm:grid-cols-4">
             <div className="col-span-3 flex flex-col justify-center gap-1 border-b border-coffee/10 bg-terracotta-soft/40 p-6 sm:col-span-1 sm:border-r sm:border-b-0">
-              <span className="font-mono text-[0.6rem] tracking-[0.16em] text-ink-muted uppercase">Weight loss</span>
+              <span className="font-mono text-[0.6rem] tracking-[0.16em] text-ink-muted uppercase">重量減少率</span>
               <span className="font-display text-4xl leading-none text-coffee">{formatPercent(r.weight_loss_pct)}</span>
             </div>
             {[

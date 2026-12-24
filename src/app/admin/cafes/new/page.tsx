@@ -14,7 +14,7 @@ export default function NewCafePage() {
       <Link href="/admin/cafes" className="text-xs tracking-[0.1em] text-ink-muted hover:text-coffee">
         ← お店の一覧へ
       </Link>
-      <SectionHeading as="h1" eyebrow="New café" title="お店を登録する" />
+      <SectionHeading as="h1" eyebrow="新しいお店" title="お店を登録する" />
       <Suspense fallback={<LoadingState />}>
         <NewCafeForm />
       </Suspense>

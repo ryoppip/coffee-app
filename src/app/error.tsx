@@ -13,7 +13,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
 
   return (
     <Container width="narrow" className="flex flex-col items-center gap-8 py-28 text-center">
-      <p className="eyebrow">Something went wrong</p>
+      <p className="eyebrow">エラー</p>
       <h1 className="heading-serif text-2xl text-coffee">ページを表示できませんでした</h1>
       <p className="text-sm leading-loose text-ink-muted">
         一時的な問題が起きたようです。少し時間をおいて、もう一度お試しください。

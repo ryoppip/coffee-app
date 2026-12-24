@@ -59,7 +59,7 @@ async function TastingDetail({ params, searchParams }: PageProps<"/mypage/tastin
 
       <header className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div className="flex flex-col gap-3">
-          <p className="eyebrow">Tasted on {note.tasted_on.replaceAll("-", ".")}</p>
+          <p className="eyebrow">{note.tasted_on.replaceAll("-", ".")} に飲んだ一杯</p>
           <h1 className="heading-serif text-[1.75rem] leading-snug text-coffee md:text-[2.2rem]">{note.coffee_name}</h1>
           <p className="text-sm text-ink-muted">{formatDate(note.tasted_on)}に飲んだ一杯</p>
         </div>
@@ -91,7 +91,7 @@ async function TastingDetail({ params, searchParams }: PageProps<"/mypage/tastin
           <section aria-labelledby="scores-heading" className="flex flex-col gap-5 rounded-card border border-coffee/20 bg-paper p-6">
             <div className="flex items-center justify-between">
               <h2 id="scores-heading" className="eyebrow">
-                Tasting scores
+                味わいの評価
               </h2>
               <div className="flex items-baseline gap-2">
                 <span className="text-xs text-ink-muted">総合評価</span>

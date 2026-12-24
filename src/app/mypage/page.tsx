@@ -23,12 +23,12 @@ export default function MyPage() {
 
 /** 記録機能。href のないものは準備中(実装済みになったら href を追加する) */
 const RECORDS: readonly { title: string; en: string; body: string; href?: string }[] = [
-  { title: "学習の記録", en: "Progress", body: "コースの達成率、学習履歴、学習済みの記事を確認できます。", href: "/mypage/learning" },
-  { title: "クイズの記録", en: "Quiz", body: "正答率、苦手なカテゴリ、これまでの回答履歴を振り返れます。", href: "/mypage/quiz" },
-  { title: "お気に入り", en: "Favorites", body: "保存した記事とお店を、まとめて見られます。", href: "/mypage/favorites" },
-  { title: "テイスティングノート", en: "Tasting notes", body: "飲んだ珈琲の香りや味わいを5段階で記録します。", href: "/mypage/tasting" },
-  { title: "抽出レシピ", en: "Brewing recipes", body: "粉量・湯量・湯温を残し、理想の一杯を探ります。", href: "/mypage/recipes" },
-  { title: "焙煎ラボ", en: "Roasting lab", body: "焙煎の条件と結果を積み重ね、自分の焙煎を育てます。", href: "/mypage/roasting" },
+  { title: "学習の記録", en: "学ぶ", body: "コースの達成率、学習履歴、学習済みの記事を確認できます。", href: "/mypage/learning" },
+  { title: "クイズの記録", en: "確かめる", body: "正答率、苦手なカテゴリ、これまでの回答履歴を振り返れます。", href: "/mypage/quiz" },
+  { title: "お気に入り", en: "保存", body: "保存した記事とお店を、まとめて見られます。", href: "/mypage/favorites" },
+  { title: "テイスティングノート", en: "味わう", body: "飲んだ珈琲の香りや味わいを5段階で記録します。", href: "/mypage/tasting" },
+  { title: "抽出レシピ", en: "淹れる", body: "粉量・湯量・湯温を残し、理想の一杯を探ります。", href: "/mypage/recipes" },
+  { title: "焙煎ラボ", en: "焼く", body: "焙煎の条件と結果を積み重ね、自分の焙煎を育てます。", href: "/mypage/roasting" },
 ];
 
 async function MyPageContent() {
@@ -47,7 +47,7 @@ async function MyPageContent() {
       <section className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <SectionHeading
           as="h1"
-          eyebrow="My page"
+          eyebrow="マイページ"
           title={greeting}
           description="学んだこと、味わったこと、試したこと。積み重ねた時間が、ここに残っていきます。"
         />

@@ -41,7 +41,7 @@ async function AdminCafes({ searchParams }: Pick<PageProps<"/admin/cafes">, "sea
       <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <SectionHeading
           as="h1"
-          eyebrow="Cafés"
+          eyebrow="カフェ"
           title="お店"
           description={`全${cafes.length}件(実在 ${real}件・サンプル ${cafes.length - real}件、下書きを含む)`}
         />

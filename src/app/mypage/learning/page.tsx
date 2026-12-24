@@ -23,7 +23,7 @@ export default function MyLearningPage() {
       <Link href="/mypage" className="text-xs tracking-[0.1em] text-ink-muted hover:text-coffee">
         ← マイページ
       </Link>
-      <SectionHeading as="h1" eyebrow="Progress" title="学習の記録" description="コースの達成率と、これまでに学んだことの履歴です。" />
+      <SectionHeading as="h1" eyebrow="学習の記録" title="学習の記録" description="コースの達成率と、これまでに学んだことの履歴です。" />
       <Suspense fallback={<LoadingState label="学習の記録を読み込んでいます" />}>
         <LearningContent />
       </Suspense>

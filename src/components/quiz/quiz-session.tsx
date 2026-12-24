@@ -314,7 +314,7 @@ function QuizResult({
   return (
     <div className="flex flex-col gap-12">
       <section className="flex flex-col items-center gap-5 rounded-card border border-line bg-paper px-6 py-12 text-center">
-        <p className="eyebrow">Result</p>
+        <p className="eyebrow">結果</p>
         <h2 ref={headingRef} tabIndex={-1} className="heading-serif text-xl text-coffee focus:outline-none">
           {round.label}の結果
         </h2>

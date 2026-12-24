@@ -116,7 +116,7 @@ async function RecipeDetail({ params, searchParams }: PageProps<"/mypage/recipes
           {/* 主要な条件 */}
           <section aria-label="抽出条件" className="grid grid-cols-3 overflow-hidden rounded-card border border-coffee/20 bg-paper sm:grid-cols-4">
             <div className="col-span-3 flex flex-col justify-center gap-1 border-b border-coffee/10 bg-terracotta-soft/40 p-6 sm:col-span-1 sm:border-r sm:border-b-0">
-              <span className="font-mono text-[0.6rem] tracking-[0.16em] text-ink-muted uppercase">Ratio</span>
+              <span className="font-mono text-[0.6rem] tracking-[0.16em] text-ink-muted uppercase">抽出比率</span>
               <span className="font-display text-4xl leading-none text-coffee">{formatRatio(recipe.brew_ratio)}</span>
             </div>
             {[
@@ -202,7 +202,7 @@ async function RecipeDetail({ params, searchParams }: PageProps<"/mypage/recipes
           {original ? (
             <section aria-labelledby="compare-heading" className="flex flex-col gap-4 rounded-card border border-line bg-paper p-5">
               <div className="flex flex-col gap-1">
-                <p className="eyebrow">Compare</p>
+                <p className="eyebrow">比較</p>
                 <h2 id="compare-heading" className="heading-serif text-lg text-coffee">
                   元のレシピとの違い
                 </h2>

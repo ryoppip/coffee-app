@@ -17,7 +17,7 @@ export async function ResumeCard() {
       className="group flex flex-col gap-4 rounded-card border border-olive/30 bg-olive-soft/50 p-6 transition-colors duration-500 hover:border-olive md:flex-row md:items-center md:justify-between md:p-7"
     >
       <div className="flex flex-col gap-1.5">
-        <p className="eyebrow text-sm">Continue</p>
+        <p className="eyebrow text-sm">つづきから</p>
         <p className="text-xs tracking-[0.1em] text-ink-muted">前回の続きから — {resume.course.title}</p>
         <p className="heading-serif text-lg text-coffee">{resume.lesson.title}</p>
       </div>

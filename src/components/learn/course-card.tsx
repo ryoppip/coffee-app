@@ -4,7 +4,7 @@ import type { CourseProgress } from "@/lib/learning/progress";
 import { LevelBadge } from "./level-badge";
 import { ProgressBar } from "./progress-bar";
 
-export function CourseCard({ course, progress, order }: { course: Course; progress?: CourseProgress | null; order?: number }) {
+export function CourseCard({ course, progress }: { course: Course; progress?: CourseProgress | null }) {
   const minutes = course.lessons.reduce((sum, l) => sum + l.estimated_minutes, 0);
   return (
     <Link
@@ -12,12 +12,7 @@ export function CourseCard({ course, progress, order }: { course: Course; progre
       className="group flex h-full flex-col gap-4 rounded-card border border-line bg-paper p-6 transition-colors duration-500 ease-calm hover:border-beige-deep md:p-7"
     >
       <div className="flex items-center justify-between gap-3">
-        {/* 英字の見出しは eyebrow、日本語のテーマは斜体にしない */}
-        {order ? (
-          <span className="eyebrow text-sm">{`Course ${String(order).padStart(2, "0")}`}</span>
-        ) : (
-          <span className="text-xs tracking-[0.12em] text-olive">{course.theme}</span>
-        )}
+        <span className="text-xs tracking-[0.12em] text-olive">{course.theme}</span>
         <LevelBadge level={course.level} />
       </div>
       <h3 className="heading-serif text-lg text-coffee">{course.title}</h3>

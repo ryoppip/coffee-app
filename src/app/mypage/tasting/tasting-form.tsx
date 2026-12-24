@@ -51,7 +51,7 @@ export function TastingForm({ note, photoUrl, today }: { note: EditableTasting |
       <input type="hidden" name="id" value={note?.id ?? ""} />
 
       <fieldset className="flex flex-col gap-6">
-        <legend className="eyebrow mb-5">01 — The coffee</legend>
+        <legend className="eyebrow mb-5">珈琲の情報</legend>
         <TextField label="コーヒー名" name="coffeeName" required defaultValue={v.coffeeName} error={fe.coffeeName} maxLength={100} hint="例:エチオピア イルガチェフェ G1" />
         <div className="grid gap-6 md:grid-cols-2">
           <TextField label="飲んだ日" name="tastedOn" type="date" required defaultValue={v.tastedOn} error={fe.tastedOn} />
@@ -87,7 +87,7 @@ export function TastingForm({ note, photoUrl, today }: { note: EditableTasting |
       </fieldset>
 
       <fieldset className="flex flex-col gap-6 border-t border-line pt-8">
-        <legend className="eyebrow mb-5">02 — Tasting</legend>
+        <legend className="eyebrow mb-5">味わい</legend>
         <p className="text-xs leading-relaxed text-ink-muted">5段階で記録します(1 = 弱い・控えめ、5 = 強い・はっきり)。迷ったら「未評価」のままで構いません。</p>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {TASTE_SCORES.map((t) => (
@@ -101,7 +101,7 @@ export function TastingForm({ note, photoUrl, today }: { note: EditableTasting |
       </fieldset>
 
       <fieldset className="flex flex-col gap-6 border-t border-line pt-8">
-        <legend className="eyebrow mb-5">03 — Photo</legend>
+        <legend className="eyebrow mb-5">写真</legend>
         <PhotoField currentUrl={photoUrl} error={fe.photo} />
       </fieldset>
 

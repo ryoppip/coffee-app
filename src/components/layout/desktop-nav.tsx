@@ -16,20 +16,17 @@ export function DesktopNavView({ pathname }: { pathname: string | null }) {
   return (
     <nav aria-label="メインナビゲーション" className="hidden md:block">
       <ul className="flex items-center gap-5 lg:gap-8">
-        {items.map((item, i) => {
+        {items.map((item) => {
           const active = pathname !== null && isActivePath(pathname, item.href);
           return (
             <li key={item.href}>
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`group relative flex items-baseline gap-1.5 py-2 text-[0.9rem] whitespace-nowrap tracking-[0.12em] transition-colors duration-300 ${
+                className={`group relative flex items-baseline py-2 text-[0.9rem] whitespace-nowrap tracking-[0.12em] transition-colors duration-300 ${
                   active ? "text-coffee" : "text-ink-muted hover:text-coffee"
                 }`}
               >
-                <span aria-hidden="true" className={`hidden font-mono text-[0.6rem] tracking-normal lg:inline ${active ? "text-terracotta" : "text-beige-deep"}`}>
-                  {String(i).padStart(2, "0")}
-                </span>
                 {item.label}
                 <span
                   aria-hidden="true"

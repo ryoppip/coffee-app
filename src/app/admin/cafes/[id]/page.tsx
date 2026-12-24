@@ -48,7 +48,7 @@ async function EditCafe({ params, searchParams }: PageProps<"/admin/cafes/[id]">
   return (
     <div className="flex flex-col gap-10">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <SectionHeading as="h1" eyebrow="Edit café" title={cafe.name} />
+        <SectionHeading as="h1" eyebrow="お店の編集" title={cafe.name} />
         {cafe.status === "published" ? (
           <Link href={`/cafes/${cafe.slug}`} className="text-sm text-coffee underline underline-offset-4">
             公開ページを見る

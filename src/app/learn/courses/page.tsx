@@ -26,9 +26,9 @@ export default async function CoursesPage() {
       </nav>
       <SectionHeading
         as="h1"
-        eyebrow="Courses"
+        eyebrow="学習コース"
         title="学習コース"
-        description="LEVEL 1 の入門から LEVEL 5 の専門まで。番号は推奨する学習の順番です。気になるコースから始めても構いません。"
+        description="レベル1の入門からレベル5の専門まで、レベル順に並べています。気になるコースから始めても構いません。"
       />
       <Suspense fallback={null}>
         <ResumeCard />
@@ -50,7 +50,6 @@ async function CourseLevelsWithProgress({ courses }: { courses: Course[] }) {
 }
 
 function CourseLevels({ courses, progress }: { courses: Course[]; progress: ReadonlyMap<string, LessonProgress> | null }) {
-  const order = new Map(courses.map((c, i) => [c.id, i + 1]));
   return (
     <div className="flex flex-col gap-14">
       {LEVELS.map((level) => {
@@ -60,7 +59,7 @@ function CourseLevels({ courses, progress }: { courses: Course[]; progress: Read
           <section key={level.value} aria-labelledby={`level-${level.value}`} className="flex flex-col gap-6">
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line pb-3">
               <h2 id={`level-${level.value}`} className="heading-serif text-lg text-coffee">
-                <span className="font-display mr-3 text-base tracking-[0.16em] text-olive">{level.en}</span>
+                <span className="mr-3 text-xs tracking-[0.12em] text-olive">{level.en}</span>
                 {level.label}
               </h2>
               <p className="text-xs text-ink-muted">{level.description}</p>
@@ -70,7 +69,6 @@ function CourseLevels({ courses, progress }: { courses: Course[]; progress: Read
                 <li key={course.id}>
                   <CourseCard
                     course={course}
-                    order={order.get(course.id)}
                     progress={progress ? courseProgress(course, progress) : null}
                   />
                 </li>

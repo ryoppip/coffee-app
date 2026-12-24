@@ -26,7 +26,7 @@ export default function TastingListPage({ searchParams }: PageProps<"/mypage/tas
       <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <SectionHeading
           as="h1"
-          eyebrow="Tasting notes"
+          eyebrow="味わいの記録"
           title="テイスティングノート"
           description="飲んだ一杯の香りや味わいを、5段階で残していきます。積み重ねるほど、自分の好みが見えてきます。"
         />
@@ -183,7 +183,7 @@ function TasteProfile({ notes }: { notes: readonly ScoredNote[] }) {
   return (
     <section aria-labelledby="profile-heading" className="grid gap-6 rounded-card border border-coffee/20 bg-paper p-6 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:p-8">
       <div className="flex flex-col gap-3">
-        <p className="eyebrow">Your palate</p>
+        <p className="eyebrow">あなたの好み</p>
         <h2 id="profile-heading" className="heading-serif text-xl text-coffee">
           これまでの味わいの傾向
         </h2>

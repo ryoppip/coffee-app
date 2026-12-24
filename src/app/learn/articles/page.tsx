@@ -23,7 +23,7 @@ export default function ArticlesPage({ searchParams }: PageProps<"/learn/article
         <span className="mx-2">/</span>
         <span>コーヒー図鑑</span>
       </nav>
-      <SectionHeading as="h1" eyebrow="Encyclopedia" title="コーヒー図鑑" />
+      <SectionHeading as="h1" eyebrow="図鑑" title="コーヒー図鑑" />
       <Suspense fallback={<LoadingState label="記事を探しています" />}>
         <Results searchParams={searchParams} />
       </Suspense>

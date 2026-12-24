@@ -22,7 +22,7 @@ export default async function QuizPage() {
     <Container className="flex flex-col gap-14 py-14 md:py-20">
       <SectionHeading
         as="h1"
-        eyebrow="Quiz"
+        eyebrow="クイズ"
         title="学びを、確かめる"
         description="覚えたことを問いに変えて、もう一度。答えるたびに、なぜその答えになるのかを解説します。"
       />
@@ -150,7 +150,7 @@ async function MyQuizSummary() {
   if (!history) {
     return (
       <section className="flex flex-col gap-4 rounded-card border border-line bg-cream/60 p-6">
-        <p className="eyebrow">Your record</p>
+        <p className="eyebrow">あなたの記録</p>
         <p className="text-sm leading-[1.9]">
           ログインすると、回答の履歴と正答率、苦手なカテゴリが記録され、間違えた問題に再挑戦できるようになります。
           ログインしなくても、クイズはすべて遊べます。

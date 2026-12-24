@@ -17,7 +17,7 @@ export async function HomeLearning() {
         <section aria-labelledby="home-articles" className="flex flex-col gap-8">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <SectionHeading
-              eyebrow="Recommended"
+              eyebrow="おすすめ"
               title={<span id="home-articles">おすすめの記事</span>}
               description="はじめの一杯に。珈琲の基本を、やさしく解説しています。"
             />
@@ -38,7 +38,7 @@ export async function HomeLearning() {
         <section aria-labelledby="home-courses" className="flex flex-col gap-8">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <SectionHeading
-              eyebrow="Courses"
+              eyebrow="学習コース"
               title={<span id="home-courses">学習コース</span>}
               description="入門から専門まで。順番に進めるだけで、知識が自然とつながっていきます。"
             />
@@ -47,9 +47,9 @@ export async function HomeLearning() {
             </ButtonLink>
           </div>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {courses.slice(0, 3).map((course, i) => (
+            {courses.slice(0, 3).map((course) => (
               <li key={course.id}>
-                <CourseCard course={course} order={i + 1} />
+                <CourseCard course={course} />
               </li>
             ))}
           </ul>

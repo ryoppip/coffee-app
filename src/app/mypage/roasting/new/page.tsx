@@ -20,7 +20,7 @@ export default function NewRoastPage({ searchParams }: PageProps<"/mypage/roasti
   return (
     <Container width="narrow" className="flex flex-col gap-10 py-14 md:py-20">
       <RecordBreadcrumb items={[{ href: "/mypage/roasting", label: "焙煎ラボ" }, { label: "新しい焙煎" }]} />
-      <SectionHeading as="h1" eyebrow="New roast" title="焙煎を記録する" description="豆の名前・焙煎日・焙煎前後の重量があれば保存できます。ほかの項目はわかる範囲で。" />
+      <SectionHeading as="h1" eyebrow="新しい焙煎" title="焙煎を記録する" description="豆の名前・焙煎日・焙煎前後の重量があれば保存できます。ほかの項目はわかる範囲で。" />
       <Suspense fallback={<LoadingState />}>
         <NewRoast searchParams={searchParams} />
       </Suspense>

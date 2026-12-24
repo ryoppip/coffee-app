@@ -7,32 +7,24 @@ import { SectionHeading } from "@/components/ui/section-heading";
 
 const ROUTES = [
   {
-    no: "01",
-    en: "Learn",
     title: "知る",
     body: "産地、品種、精製、焙煎、抽出。一杯の味が生まれる理由を、図鑑とコースで基礎から順にたどります。",
     href: "/learn",
     cta: "学びの扉へ",
   },
   {
-    no: "02",
-    en: "Quiz",
     title: "確かめる",
     body: "学んだことを、問いに変えてもう一度。正解の理由まで分かる解説で、知識が自分の言葉になっていきます。",
     href: "/quiz",
     cta: "クイズへ",
   },
   {
-    no: "03",
-    en: "Cafés",
     title: "出会う",
     body: "愛知・岐阜・三重・静岡の自家焙煎店やロースターへ。本で読んだ味を、実際の一杯で確かめに出かけましょう。",
     href: "/cafes",
     cta: "地図をひらく",
   },
   {
-    no: "04",
-    en: "Records",
     title: "記録する",
     body: "テイスティング、抽出レシピ、焙煎の記録。積み重ねたノートが、自分の好みと、理想の一杯への道しるべになります。",
     href: "/mypage",
@@ -41,14 +33,14 @@ const ROUTES = [
 ] as const;
 
 const JOURNEY = [
-  { step: "知る", en: "Know", body: "豆の個性と、味が生まれる理由を知る。" },
-  { step: "味わう", en: "Taste", body: "飲んだ一杯を言葉にして、好みを見つける。" },
-  { step: "淹れる", en: "Brew", body: "条件を変えて試し、理想の抽出を探る。" },
-  { step: "焼く", en: "Roast", body: "生豆から向き合い、自分の焙煎を育てる。" },
-  { step: "届ける", en: "Share", body: "いつか、その一杯を誰かのひとときに。" },
+  { step: "知る", body: "豆の個性と、味が生まれる理由を知る。" },
+  { step: "味わう", body: "飲んだ一杯を言葉にして、好みを見つける。" },
+  { step: "淹れる", body: "条件を変えて試し、理想の抽出を探る。" },
+  { step: "焼く", body: "生豆から向き合い、自分の焙煎を育てる。" },
+  { step: "届ける", body: "いつか、その一杯を誰かのひとときに。" },
 ] as const;
 
-const STATIONS = ["Learn", "Quiz", "Cafés", "Records"] as const;
+const STATIONS = ["学ぶ", "クイズ", "カフェ", "記録"] as const;
 
 export default function HomePage() {
   return (
@@ -58,7 +50,7 @@ export default function HomePage() {
         <div aria-hidden="true" className="bg-contour absolute inset-0" />
         <Container className="relative grid items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
           <div className="animate-fade-up flex flex-col gap-8">
-            <p className="eyebrow">Route 00 — Start here</p>
+            <p className="eyebrow">珈琲の地図帳</p>
             <div className="flex flex-col gap-6">
               <p aria-hidden="true" className="heading-display text-[4.2rem] text-coffee sm:text-[5.6rem] md:text-[6.6rem]">
                 Every cup
@@ -105,7 +97,7 @@ export default function HomePage() {
       <section aria-labelledby="concept-heading" className="border-y border-coffee/15 bg-paper py-20 md:py-28">
         <Container className="grid gap-10 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:gap-16">
           <div className="flex flex-col gap-5">
-            <p className="eyebrow">Concept</p>
+            <p className="eyebrow">コンセプト</p>
             <p aria-hidden="true" className="heading-display text-[5.5rem] text-coffee/90 md:text-[8rem]">
               Roads<span className="text-terracotta">.</span>
             </p>
@@ -132,7 +124,7 @@ export default function HomePage() {
       <section aria-labelledby="routes-heading" className="py-20 md:py-28">
         <Container className="flex flex-col gap-14">
           <SectionHeading
-            eyebrow="Four routes"
+            eyebrow="できること"
             title={<span id="routes-heading">COFFEE ROADS の歩き方</span>}
             description="学びと経験を、少しずつ積み重ねていくための四つのルート。どこから歩きはじめても構いません。"
           />
@@ -140,17 +132,14 @@ export default function HomePage() {
             {/* ルートをつなぐ線(広い画面) */}
             <span aria-hidden="true" className="absolute top-[1.65rem] right-8 left-8 hidden h-0.5 bg-coffee/70 lg:block" />
             {ROUTES.map((r) => (
-              <li key={r.no} className="relative">
+              <li key={r.href} className="relative">
                 <Link
                   href={r.href}
                   className="group flex h-full flex-col gap-5 rounded-card border border-coffee/15 bg-paper p-6 transition-colors duration-500 ease-calm hover:border-coffee md:p-7"
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center">
                     <span className="relative z-10 flex h-[1.4rem] w-[1.4rem] items-center justify-center rounded-full border-2 border-coffee bg-ivory transition-colors duration-500 group-hover:border-terracotta group-hover:bg-terracotta">
                       <span className="h-1.5 w-1.5 rounded-full bg-coffee transition-colors group-hover:bg-ivory" />
-                    </span>
-                    <span className="font-mono text-[0.62rem] tracking-[0.2em] text-ink-muted uppercase">
-                      Route {r.no} · {r.en}
                     </span>
                   </div>
                   <h3 className="heading-serif text-2xl text-coffee">{r.title}</h3>
@@ -176,7 +165,7 @@ export default function HomePage() {
         <div aria-hidden="true" className="bg-contour-light absolute inset-0" />
         <Container className="relative flex flex-col gap-16">
           <div className="flex flex-col gap-4">
-            <p className="eyebrow">The long road</p>
+            <p className="eyebrow">これからの道のり</p>
             <h2 id="journey-heading" className="heading-serif text-[1.6rem] text-ivory md:text-[2rem]">
               一杯を、誰かに届けるまで
             </h2>
@@ -195,9 +184,6 @@ export default function HomePage() {
                   }`}
                 />
                 <div className="flex flex-col gap-2">
-                  <span className="font-mono text-[0.62rem] tracking-[0.2em] text-beige-deep uppercase">
-                    Stop {String(i + 1).padStart(2, "0")} — {j.en}
-                  </span>
                   <span className="heading-serif text-xl">{j.step}</span>
                   <span className="text-sm leading-relaxed text-beige">{j.body}</span>
                 </div>
@@ -212,7 +198,7 @@ export default function HomePage() {
         <Container width="narrow">
           <div className="grid overflow-hidden rounded-card border border-coffee/25 bg-paper sm:grid-cols-[minmax(0,1fr)_auto]">
             <div className="flex flex-col gap-6 p-8 md:p-10">
-              <p className="eyebrow">Your first ticket</p>
+              <p className="eyebrow">はじめの一歩</p>
               <h2 className="heading-serif text-2xl text-coffee">今日の一杯から、旅をはじめよう。</h2>
               <p className="text-[0.95rem] leading-loose text-ink-muted">
                 学ぶだけなら登録は必要ありません。
@@ -234,13 +220,13 @@ export default function HomePage() {
               className="flex flex-row items-center justify-between gap-4 border-t border-dashed border-coffee/30 bg-cream/60 px-8 py-5 font-mono text-[0.62rem] tracking-[0.2em] text-ink-muted uppercase sm:flex-col sm:justify-center sm:border-t-0 sm:border-l sm:px-7 sm:py-8"
             >
               <span className="flex flex-col gap-1">
-                <span>From</span>
-                <span className="heading-display text-2xl tracking-normal text-coffee">Origin</span>
+                <span>出発</span>
+                <span className="heading-serif text-xl tracking-normal text-coffee">産地</span>
               </span>
               <span className="text-terracotta">→</span>
               <span className="flex flex-col gap-1">
-                <span>To</span>
-                <span className="heading-display text-2xl tracking-normal text-coffee">Your cup</span>
+                <span>到着</span>
+                <span className="heading-serif text-xl tracking-normal text-coffee">あなたの一杯</span>
               </span>
             </div>
           </div>

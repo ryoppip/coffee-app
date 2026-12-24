@@ -37,7 +37,7 @@ async function AdminArticles({ searchParams }: Pick<PageProps<"/admin/articles">
   return (
     <div className="flex flex-col gap-10">
       <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-        <SectionHeading as="h1" eyebrow="Articles" title="図鑑の記事" description={`全${articles.length}件(下書きを含む)`} />
+        <SectionHeading as="h1" eyebrow="記事" title="図鑑の記事" description={`全${articles.length}件(下書きを含む)`} />
         <ButtonLink href="/admin/articles/new">新しい記事を書く</ButtonLink>
       </div>
       {params.deleted ? <Notice tone="success">記事を削除しました。</Notice> : null}

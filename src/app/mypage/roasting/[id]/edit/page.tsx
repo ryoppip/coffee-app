@@ -48,7 +48,7 @@ async function EditRoast({ params }: Pick<PageProps<"/mypage/roasting/[id]/edit"
   return (
     <>
       <RecordBreadcrumb items={[{ href: "/mypage/roasting", label: "焙煎ラボ" }, { href: `/mypage/roasting/${roast.id}`, label: roast.bean_name }, { label: "編集" }]} />
-      <SectionHeading as="h1" eyebrow="Edit roast" title="焙煎記録を編集する" />
+      <SectionHeading as="h1" eyebrow="焙煎記録の編集" title="焙煎記録を編集する" />
       <RoastForm key={freshFormKey()} roast={roast} photoUrl={photoUrl} today={todayInTokyo()} beanNames={(beans.data ?? []).map((b) => b.name)} />
     </>
   );

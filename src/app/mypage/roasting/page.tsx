@@ -25,7 +25,7 @@ export default function RoastingPage({ searchParams }: PageProps<"/mypage/roasti
       <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <SectionHeading
           as="h1"
-          eyebrow="Roasting lab"
+          eyebrow="焙煎の記録"
           title="焙煎ラボ"
           description="生豆の重さ、時間、ハゼのタイミング。条件と結果を積み重ねて、自分の焙煎を育てていきます。重量減少率は自動で計算します。"
         />
@@ -99,7 +99,7 @@ async function RoastList({ searchParams }: Pick<PageProps<"/mypage/roasting">, "
       {/* 豆ごとの記録 */}
       <section aria-labelledby="beans-heading" className="flex flex-col gap-4">
         <h2 id="beans-heading" className="eyebrow">
-          By green bean
+          豆ごとに見る
         </h2>
         <ul className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-1 md:mx-0 md:flex-wrap md:px-0">
           {beanList.map((b) => (
@@ -113,7 +113,7 @@ async function RoastList({ searchParams }: Pick<PageProps<"/mypage/roasting">, "
               >
                 <span className={`text-sm ${bean?.id === b.id ? "text-ivory" : "text-coffee"}`}>{b.name}</span>
                 <span className={`font-mono text-[0.6rem] tracking-[0.14em] uppercase ${bean?.id === b.id ? "text-beige" : "text-ink-muted"}`}>
-                  {b.count} roasts{b.country ? ` · ${b.country}` : ""}
+                  {b.count}回{b.country ? ` · ${b.country}` : ""}
                 </span>
               </Link>
             </li>

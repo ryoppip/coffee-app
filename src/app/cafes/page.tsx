@@ -21,7 +21,7 @@ export default function CafesPage({ searchParams }: PageProps<"/cafes">) {
     <Container className="flex flex-col gap-10 py-14 md:py-20">
       <SectionHeading
         as="h1"
-        eyebrow="Cafés & Roasters"
+        eyebrow="カフェ・ロースター"
         title="一杯に、会いにいく"
         description="愛知・岐阜・三重・静岡のスペシャルティコーヒー専門店や自家焙煎店、コーヒースタンド、ロースターを探せます。"
       />

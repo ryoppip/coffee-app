@@ -50,7 +50,7 @@ async function EditArticle({ params, searchParams }: PageProps<"/admin/articles/
   return (
     <div className="flex flex-col gap-10">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <SectionHeading as="h1" eyebrow="Edit article" title={article.title} />
+        <SectionHeading as="h1" eyebrow="記事の編集" title={article.title} />
         {article.status === "published" ? (
           <Link href={`/learn/articles/${article.slug}`} className="text-sm text-coffee underline underline-offset-4">
             公開ページを見る
