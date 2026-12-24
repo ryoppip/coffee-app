@@ -18,19 +18,18 @@ const SIZE = {
 } as const;
 
 /**
- * 道のマーク:方位の円の中を、一本の道が曲がりながら目的地(テラコッタの点)へ向かう。
- * 産地から一杯までの道のりを表す。
+ * 珈琲豆のマーク:斜めに置いた一粒の豆。中央の溝(センターカット)を、産地から一杯へ続く曲がった道に見立てる。
  */
-export function RoadMark({ className = "", inverted = false }: { className?: string; inverted?: boolean }) {
-  const ink = inverted ? "#f3eee3" : "#3a2519";
-  const paper = inverted ? "#1e140e" : "#f3eee3";
+export function BeanMark({ className = "", inverted = false }: { className?: string; inverted?: boolean }) {
+  const bean = inverted ? "#f3eee3" : "#3a2519";
+  const crease = inverted ? "#1e140e" : "#f3eee3";
   return (
     <svg viewBox="0 0 48 48" aria-hidden="true" className={className}>
-      <circle cx="24" cy="24" r="22.5" fill="none" stroke={ink} strokeWidth="1.5" />
-      <path d="M24 1.5v3.5M24 43v3.5M1.5 24h3.5M43 24h3.5" stroke={ink} strokeWidth="1.5" />
-      <path d="M13 40c0-8 6-10 11-13s10-6 10-13" fill="none" stroke={ink} strokeWidth="6.5" strokeLinecap="round" />
-      <path d="M13 40c0-8 6-10 11-13s10-6 10-13" fill="none" stroke={paper} strokeWidth="1.2" strokeDasharray="2.4 2.6" strokeLinecap="round" />
-      <circle cx="34" cy="11" r="4.2" fill="#b4532e" stroke={paper} strokeWidth="1.4" />
+      <g transform="rotate(38 24 24)">
+        <ellipse cx="24" cy="24" rx="14" ry="20.5" fill={bean} />
+        <path d="M24.6 5.2C17.2 13.4 31 22.6 24 30.6c-3.2 3.7-2.6 8.6.2 12.4" fill="none" stroke={crease} strokeWidth="2.6" strokeLinecap="round" />
+      </g>
+      <circle cx="39.5" cy="8.5" r="3.4" fill="#b4532e" />
     </svg>
   );
 }
@@ -40,7 +39,7 @@ export function Logo({ size = "md", withTagline = false, asLink = false, inverte
   const s = SIZE[size];
   const mark = (
     <span className={`inline-flex items-center ${s.gap} ${className}`}>
-      <RoadMark className={`${s.mark} shrink-0`} inverted={inverted} />
+      <BeanMark className={`${s.mark} shrink-0`} inverted={inverted} />
       <span className="flex flex-col">
         <span className={`heading-display leading-none tracking-[0.04em] ${inverted ? "text-ivory" : "text-coffee"} ${s.word}`}>
           Coffee<span aria-hidden="true" className="text-terracotta">·</span><span className="sr-only"> </span>Roads
