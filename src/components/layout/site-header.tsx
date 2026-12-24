@@ -14,9 +14,10 @@ export function SiteHeader() {
           <span aria-hidden="true">N 35°10′ · E 136°54′ — Tokai Route</span>
         </div>
       </div>
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 md:h-[4.5rem] md:px-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 md:h-[4.5rem] md:px-8">
         <Logo size="sm" asLink />
-        <div className="flex items-center gap-10">
+        {/* 文字を大きく表示している環境でも、項目が1文字ずつ折り返さないよう nowrap と狭めの間隔にする */}
+        <div className="flex items-center gap-6 lg:gap-10">
           <Suspense fallback={<DesktopNavView pathname={null} />}>
             <DesktopNav />
           </Suspense>
@@ -37,7 +38,7 @@ async function HeaderAuth() {
     return (
       <Link
         href="/mypage"
-        className="hidden rounded-md border border-coffee px-5 py-1.5 text-[0.85rem] tracking-[0.12em] text-coffee transition-colors duration-300 hover:bg-coffee hover:text-ivory md:inline-block"
+        className="hidden rounded-md border border-coffee px-5 py-1.5 text-[0.85rem] whitespace-nowrap tracking-[0.12em] text-coffee transition-colors duration-300 hover:bg-coffee hover:text-ivory md:inline-block"
       >
         マイページ
       </Link>
@@ -47,7 +48,7 @@ async function HeaderAuth() {
   return (
     <Link
       href="/login"
-      className="rounded-md border border-coffee px-4 py-1.5 text-[0.8rem] tracking-[0.12em] text-coffee transition-colors duration-300 hover:bg-coffee hover:text-ivory md:px-5 md:text-[0.85rem]"
+      className="rounded-md border border-coffee px-4 py-1.5 text-[0.8rem] whitespace-nowrap tracking-[0.12em] text-coffee transition-colors duration-300 hover:bg-coffee hover:text-ivory md:px-5 md:text-[0.85rem]"
     >
       ログイン
     </Link>
