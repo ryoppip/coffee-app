@@ -6,6 +6,7 @@ import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { LoadingState } from "@/components/ui/spinner";
 import { requireUser } from "@/lib/auth/dal";
+import { freshFormKey } from "@/lib/records/form-key";
 import { todayInTokyo } from "@/lib/records/labels";
 import { signedPhotoUrls } from "@/lib/records/photos";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -45,7 +46,7 @@ async function EditTasting({ params }: Pick<PageProps<"/mypage/tasting/[id]/edit
     <>
       <RecordBreadcrumb items={[{ href: "/mypage/tasting", label: "テイスティングノート" }, { href: `/mypage/tasting/${note.id}`, label: note.coffee_name }, { label: "編集" }]} />
       <SectionHeading as="h1" eyebrow="Edit tasting note" title="記録を編集する" />
-      <TastingForm note={note} photoUrl={photoUrl} today={todayInTokyo()} />
+      <TastingForm key={freshFormKey()} note={note} photoUrl={photoUrl} today={todayInTokyo()} />
     </>
   );
 }

@@ -117,7 +117,7 @@ async function TastingDetail({ params, searchParams }: PageProps<"/mypage/tastin
         </div>
       </div>
 
-      <div className="flex flex-col gap-6 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col items-start gap-6 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
         <Link href="/mypage/tasting" className="text-sm text-coffee underline underline-offset-4">
           ← 記録の一覧へ
         </Link>

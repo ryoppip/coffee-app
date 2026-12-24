@@ -34,22 +34,39 @@ const temp = (n: number | null) => (n === null ? "—" : `${Number(n)}℃`);
 
 /** 焙煎の進み具合を、焙煎時間を1本の線として示す(焙煎カーブの代わりの簡易表示) */
 function Timeline({ duration, first, second }: { duration: number; first: number | null; second: number | null }) {
-  const at = (s: number) => `${Math.min(100, (s / duration) * 100)}%`;
-  const marks = [
-    first !== null ? { label: "1ハゼ", s: first } : null,
-    second !== null ? { label: "2ハゼ", s: second } : null,
-  ].filter((m): m is { label: string; s: number } => m !== null);
+  const pct = (s: number) => Math.min(100, Math.max(0, (s / duration) * 100));
+  type Align = "start" | "center" | "end";
+  type Mark = { label: string; s: number; crack: boolean; align: Align };
+  // 端に近い印は内側へ寄せ、近すぎるハゼ同士は左右に振り分けて文字が重ならないようにする
+  const edge = (s: number): Align => (pct(s) < 12 ? "start" : pct(s) > 88 ? "end" : "center");
+  const close = first !== null && second !== null && pct(second) - pct(first) < 20;
+  const marks: Mark[] = [
+    { label: "投入", s: 0, crack: false, align: "start" },
+    ...(first !== null ? [{ label: "1ハゼ", s: first, crack: true, align: close ? "end" : edge(first) } satisfies Mark] : []),
+    ...(second !== null ? [{ label: "2ハゼ", s: second, crack: true, align: close ? "start" : edge(second) } satisfies Mark] : []),
+    { label: "煎り止め", s: duration, crack: false, align: "end" },
+  ];
+  const shift: Record<Align, string> = { start: "items-start", center: "-translate-x-1/2 items-center", end: "-translate-x-full items-end" };
   return (
     <figure className="flex flex-col gap-3">
-      <figcaption className="text-xs text-ink-muted">焙煎の時間軸</figcaption>
-      <div className="relative h-14">
-        <div className="absolute inset-x-0 top-6 h-px bg-coffee/30" />
-        {first !== null ? <div className="absolute top-[1.4rem] h-1.5 rounded-full bg-terracotta/30" style={{ left: at(first), right: 0 }} /> : null}
-        {[{ label: "投入", s: 0 }, ...marks, { label: "煎り止め", s: duration }].map((m) => (
-          <div key={m.label} className="absolute top-0 flex -translate-x-1/2 flex-col items-center gap-1.5 first:translate-x-0 first:items-start last:-translate-x-full last:items-end" style={{ left: at(m.s) }}>
-            <span className="font-mono text-[0.6rem] whitespace-nowrap text-ink-muted">{m.label}</span>
-            <span className={`h-2.5 w-2.5 rounded-full border-2 border-paper ${m.label.includes("ハゼ") ? "bg-terracotta" : "bg-coffee"}`} />
-            <span className="font-display text-sm text-coffee">{formatDuration(m.s)}</span>
+      <figcaption className="text-xs text-ink-muted">
+        焙煎の時間軸
+      </figcaption>
+      <div className="relative h-24">
+        <div className="absolute inset-x-0 top-12 h-px bg-coffee/30" />
+        {first !== null ? <div className="absolute top-[2.85rem] h-1.5 rounded-full bg-terracotta/30" style={{ left: `${pct(first)}%`, right: 0 }} /> : null}
+        {marks.map((m) => (
+          <div key={m.label}>
+            <span
+              aria-hidden="true"
+              className={`absolute top-12 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ivory ${m.crack ? "bg-terracotta" : "bg-coffee"}`}
+              style={{ left: `${pct(m.s)}%` }}
+            />
+            <div className={`absolute flex flex-col ${shift[m.align]} ${m.crack ? "bottom-14" : "top-14"}`} style={{ left: `${pct(m.s)}%` }}>
+              {m.crack ? <span className="font-mono text-[0.6rem] whitespace-nowrap text-terracotta">{m.label}</span> : null}
+              <span className="font-display text-sm leading-tight text-coffee">{formatDuration(m.s)}</span>
+              {m.crack ? null : <span className="font-mono text-[0.6rem] whitespace-nowrap text-ink-muted">{m.label}</span>}
+            </div>
           </div>
         ))}
       </div>
@@ -115,8 +132,8 @@ async function RoastDetail({ params, searchParams }: PageProps<"/mypage/roasting
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
         <div className="flex flex-col gap-8">
-          <section aria-label="重量の変化" className="grid grid-cols-2 overflow-hidden rounded-card border border-coffee/20 bg-paper sm:grid-cols-4">
-            <div className="col-span-2 flex flex-col justify-center gap-1 border-b border-coffee/10 bg-terracotta-soft/40 p-6 sm:col-span-1 sm:border-r sm:border-b-0">
+          <section aria-label="重量の変化" className="grid grid-cols-3 overflow-hidden rounded-card border border-coffee/20 bg-paper sm:grid-cols-4">
+            <div className="col-span-3 flex flex-col justify-center gap-1 border-b border-coffee/10 bg-terracotta-soft/40 p-6 sm:col-span-1 sm:border-r sm:border-b-0">
               <span className="font-mono text-[0.6rem] tracking-[0.16em] text-ink-muted uppercase">Weight loss</span>
               <span className="font-display text-4xl leading-none text-coffee">{formatPercent(r.weight_loss_pct)}</span>
             </div>
@@ -125,9 +142,9 @@ async function RoastDetail({ params, searchParams }: PageProps<"/mypage/roasting
               ["焙煎後", formatGrams(r.roasted_weight_g)],
               ["焙煎度", level ? level.label : "—"],
             ].map(([label, value], i) => (
-              <div key={label} className={`flex flex-col gap-1 p-6 ${i > 0 ? "border-l border-coffee/10" : ""}`}>
+              <div key={label} className={`flex min-w-0 flex-col gap-1 p-4 sm:p-6 ${i > 0 ? "border-l border-coffee/10" : ""}`}>
                 <span className="text-xs text-ink-muted">{label}</span>
-                <span className="font-display text-2xl text-coffee">{value}</span>
+                <span className="font-display text-xl text-coffee sm:text-2xl">{value}</span>
                 {label === "焙煎度" && level ? <span className="text-xs text-ink-muted">{level.depth}</span> : null}
               </div>
             ))}
@@ -147,7 +164,7 @@ async function RoastDetail({ params, searchParams }: PageProps<"/mypage/roasting
               ["煎り止め温度", temp(r.drop_temp_c)],
               ["生豆の購入先", r.green_supplier ?? "—"],
             ].map(([label, value]) => (
-              <div key={label} className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-4 border-b border-line py-3 text-sm">
+              <div key={label} className="grid grid-cols-[10rem_minmax(0,1fr)] gap-4 border-b border-line py-3 text-sm">
                 <dt className="text-xs tracking-[0.1em] text-ink-muted">{label}</dt>
                 <dd>{value}</dd>
               </div>
@@ -199,7 +216,7 @@ async function RoastDetail({ params, searchParams }: PageProps<"/mypage/roasting
         </div>
       </div>
 
-      <div className="flex flex-col gap-6 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col items-start gap-6 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
         <Link href="/mypage/roasting" className={buttonClass("ghost", "md", "px-0 text-sm")}>
           ← 焙煎記録の一覧へ
         </Link>

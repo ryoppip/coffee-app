@@ -5,6 +5,7 @@ import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { LoadingState } from "@/components/ui/spinner";
 import { requireUser } from "@/lib/auth/dal";
+import { freshFormKey } from "@/lib/records/form-key";
 import { RecipeForm } from "../recipe-form";
 
 export const metadata: Metadata = { title: "抽出レシピを記録する" };
@@ -23,5 +24,5 @@ export default function NewRecipePage() {
 
 async function NewRecipe() {
   await requireUser("/mypage/recipes/new");
-  return <RecipeForm recipe={null} photoUrl={null} />;
+  return <RecipeForm key={freshFormKey()} recipe={null} photoUrl={null} />;
 }

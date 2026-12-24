@@ -5,6 +5,7 @@ import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { LoadingState } from "@/components/ui/spinner";
 import { requireUser } from "@/lib/auth/dal";
+import { freshFormKey } from "@/lib/records/form-key";
 import { todayInTokyo } from "@/lib/records/labels";
 import { TastingForm } from "../tasting-form";
 
@@ -24,5 +25,5 @@ export default function NewTastingPage() {
 
 async function NewTasting() {
   await requireUser("/mypage/tasting/new");
-  return <TastingForm note={null} photoUrl={null} today={todayInTokyo()} />;
+  return <TastingForm key={freshFormKey()} note={null} photoUrl={null} today={todayInTokyo()} />;
 }

@@ -6,6 +6,7 @@ import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { LoadingState } from "@/components/ui/spinner";
 import { requireUser } from "@/lib/auth/dal";
+import { freshFormKey } from "@/lib/records/form-key";
 import { todayInTokyo } from "@/lib/records/labels";
 import { signedPhotoUrls } from "@/lib/records/photos";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -48,7 +49,7 @@ async function EditRoast({ params }: Pick<PageProps<"/mypage/roasting/[id]/edit"
     <>
       <RecordBreadcrumb items={[{ href: "/mypage/roasting", label: "焙煎ラボ" }, { href: `/mypage/roasting/${roast.id}`, label: roast.bean_name }, { label: "編集" }]} />
       <SectionHeading as="h1" eyebrow="Edit roast" title="焙煎記録を編集する" />
-      <RoastForm roast={roast} photoUrl={photoUrl} today={todayInTokyo()} beanNames={(beans.data ?? []).map((b) => b.name)} />
+      <RoastForm key={freshFormKey()} roast={roast} photoUrl={photoUrl} today={todayInTokyo()} beanNames={(beans.data ?? []).map((b) => b.name)} />
     </>
   );
 }

@@ -114,8 +114,8 @@ async function RecipeDetail({ params, searchParams }: PageProps<"/mypage/recipes
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
         <div className="flex flex-col gap-8">
           {/* 主要な条件 */}
-          <section aria-label="抽出条件" className="grid grid-cols-2 overflow-hidden rounded-card border border-coffee/20 bg-paper sm:grid-cols-4">
-            <div className="col-span-2 flex flex-col justify-center gap-1 border-b border-coffee/10 bg-terracotta-soft/40 p-6 sm:col-span-1 sm:border-r sm:border-b-0">
+          <section aria-label="抽出条件" className="grid grid-cols-3 overflow-hidden rounded-card border border-coffee/20 bg-paper sm:grid-cols-4">
+            <div className="col-span-3 flex flex-col justify-center gap-1 border-b border-coffee/10 bg-terracotta-soft/40 p-6 sm:col-span-1 sm:border-r sm:border-b-0">
               <span className="font-mono text-[0.6rem] tracking-[0.16em] text-ink-muted uppercase">Ratio</span>
               <span className="font-display text-4xl leading-none text-coffee">{formatRatio(recipe.brew_ratio)}</span>
             </div>
@@ -124,9 +124,9 @@ async function RecipeDetail({ params, searchParams }: PageProps<"/mypage/recipes
               ["湯量", formatGrams(recipe.water_g)],
               ["湯温", recipe.water_temp_c !== null ? `${Number(recipe.water_temp_c)}℃` : "—"],
             ].map(([label, value], i) => (
-              <div key={label} className={`flex flex-col gap-1 p-6 ${i > 0 ? "border-l border-coffee/10" : ""}`}>
+              <div key={label} className={`flex min-w-0 flex-col gap-1 p-4 sm:p-6 ${i > 0 ? "border-l border-coffee/10" : ""}`}>
                 <span className="text-xs text-ink-muted">{label}</span>
-                <span className="font-display text-2xl text-coffee">{value}</span>
+                <span className="font-display text-xl text-coffee sm:text-2xl">{value}</span>
               </div>
             ))}
           </section>
@@ -262,7 +262,7 @@ async function RecipeDetail({ params, searchParams }: PageProps<"/mypage/recipes
         </div>
       </div>
 
-      <div className="flex flex-col gap-6 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col items-start gap-6 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
         <Link href="/mypage/recipes" className={buttonClass("ghost", "md", "px-0 text-sm")}>
           ← レシピの一覧へ
         </Link>

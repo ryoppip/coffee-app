@@ -6,6 +6,7 @@ import { Notice } from "@/components/ui/notice";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { LoadingState } from "@/components/ui/spinner";
 import { requireUser } from "@/lib/auth/dal";
+import { freshFormKey } from "@/lib/records/form-key";
 import { todayInTokyo } from "@/lib/records/labels";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { type RoastFormValues } from "../actions";
@@ -64,7 +65,7 @@ async function NewRoast({ searchParams }: Pick<PageProps<"/mypage/roasting/new">
   return (
     <>
       {s ? <Notice tone="info">「{s.bean_name}」の豆の情報と焙煎機・焙煎前の重量を引き継いでいます。</Notice> : null}
-      <RoastForm roast={null} photoUrl={null} today={todayInTokyo()} beanNames={(beans.data ?? []).map((b) => b.name)} preset={preset} />
+      <RoastForm key={freshFormKey()} roast={null} photoUrl={null} today={todayInTokyo()} beanNames={(beans.data ?? []).map((b) => b.name)} preset={preset} />
     </>
   );
 }

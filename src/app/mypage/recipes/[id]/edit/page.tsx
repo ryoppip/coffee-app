@@ -6,6 +6,7 @@ import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { LoadingState } from "@/components/ui/spinner";
 import { requireUser } from "@/lib/auth/dal";
+import { freshFormKey } from "@/lib/records/form-key";
 import { signedPhotoUrls } from "@/lib/records/photos";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { RecipeForm } from "../../recipe-form";
@@ -45,7 +46,7 @@ async function EditRecipe({ params, searchParams }: PageProps<"/mypage/recipes/[
     <>
       <RecordBreadcrumb items={[{ href: "/mypage/recipes", label: "抽出レシピ" }, { href: `/mypage/recipes/${recipe.id}`, label: recipe.name }, { label: "編集" }]} />
       <SectionHeading as="h1" eyebrow="Edit recipe" title="レシピを編集する" />
-      <RecipeForm recipe={recipe} photoUrl={photoUrl} copied={copied === "1"} />
+      <RecipeForm key={freshFormKey()} recipe={recipe} photoUrl={photoUrl} copied={copied === "1"} />
     </>
   );
 }
