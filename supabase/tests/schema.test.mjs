@@ -244,19 +244,14 @@ await expectOk("brand: no content mentions the old app name", async () => {
 })
 
 // --- カフェ・ロースター ---
-await expectOk('cafe seed: 8 samples and real shops across 4 prefectures, real shops have sources and no hours', async () => {
-  const r = await q(`select is_sample, count(*)::int n, count(distinct prefecture)::int p,
+await expectOk('cafe seed: 28 verified real shops across 4 prefectures with sources and no hours (no samples, no unverified)', async () => {
+  const r = await q(`select count(*)::int n, count(distinct prefecture)::int p,
       bool_and(source_url is not null and source_checked_on is not null) sourced,
       bool_and(business_hours is null and regular_holiday is null) no_hours,
-      bool_and(latitude is not null) located
-    from public.cafes where verified group by is_sample order by is_sample`)
-  eq(r.rows[1], { is_sample: true, n: 8, p: 4, sourced: false, no_hours: false, located: true }, 'samples')
-  eq([r.rows[0].n, r.rows[0].p, r.rows[0].sourced, r.rows[0].no_hours, r.rows[0].located], [28, 4, true, true, true], 'real shops')
-  eq((await q(`select count(*)::int n from public.cafes where is_sample and name not like '(サンプル)%'`)).rows[0].n, 0, 'sample names')
-  const u = (await q(`select count(*)::int n, bool_and(osm_ref is not null and source_url like 'https://www.openstreetmap.org/%' and source_checked_on is not null) sourced,
-      bool_and(not is_sample and status = 'published' and business_hours is null) ok, count(*) filter (where city = '')::int no_city
-    from public.cafes where not verified`)).rows[0]
-  eq(u.n > 1000 && u.sourced && u.ok && u.no_city < u.n / 20, true, `unverified OpenStreetMap shops (${u.n}, no city ${u.no_city})`)
+      bool_and(latitude is not null) located,
+      bool_and(verified and not is_sample) verified_real
+    from public.cafes`)
+  eq(r.rows[0], { n: 28, p: 4, sourced: true, no_hours: true, located: true, verified_real: true }, 'shops')
 })
 await expectFail('real shop without a source URL is rejected', () =>
   q(`insert into public.cafes (slug, name, prefecture, source_name, is_sample) values ('no-source', 'x', '愛知県', 'memo', false)`))

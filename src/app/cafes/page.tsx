@@ -3,6 +3,7 @@ import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CafeExplorer, type ExplorerCafe } from "@/components/cafes/cafe-explorer";
+import { WebSearchPanel } from "@/components/cafes/web-search-panel";
 import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -23,7 +24,7 @@ export default function CafesPage({ searchParams }: PageProps<"/cafes">) {
         as="h1"
         eyebrow="カフェ・ロースター"
         title="一杯に、会いにいく"
-        description="愛知・岐阜・三重・静岡のスペシャルティコーヒー専門店や自家焙煎店、コーヒースタンド、ロースターを探せます。"
+        description="愛知・岐阜・三重・静岡のスペシャルティコーヒー専門店や自家焙煎店、コーヒースタンド、ロースターを探せます。Google や Instagram などでも、そのまま探せます。"
       />
       <Suspense fallback={<LoadingState label="お店を探しています" />}>
         <Results searchParams={searchParams} />
@@ -93,128 +94,144 @@ async function Results({ searchParams }: Pick<PageProps<"/cafes">, "searchParams
   };
 
   return (
-    <div className="flex flex-col gap-8">
-      <Form action="/cafes" role="search" className="flex max-w-3xl flex-col gap-3">
-        <div className="flex gap-2">
-          <label htmlFor="q" className="sr-only">
-            店名・キーワード
+    <div className="flex flex-col gap-12">
+      <WebSearchPanel
+        key={`${filters.city ?? filters.prefecture ?? ""}|${q ?? ""}`}
+        defaultArea={filters.city ?? filters.prefecture ?? ""}
+        defaultKeyword={q ?? ""}
+      />
+
+      <section aria-labelledby="listed-cafes" className="flex flex-col gap-8">
+        <div className="flex flex-col gap-2">
+          <h2 id="listed-cafes" className="heading-serif text-xl text-coffee">
+            確かめて載せているお店
+          </h2>
+          <p className="text-sm leading-relaxed text-ink-muted">
+            公式サイトなどで店名と住所を確かめたお店です。お気に入りに入れたり、地図で場所を見たりできます。
+          </p>
+        </div>
+        <Form action="/cafes" role="search" className="flex max-w-3xl flex-col gap-3">
+          <div className="flex gap-2">
+            <label htmlFor="q" className="sr-only">
+              店名・キーワード
+            </label>
+            <input
+              id="q"
+              name="q"
+              type="search"
+              defaultValue={q}
+              maxLength={60}
+              placeholder="店名や地名で探す(例:焙煎、大垣、スタンド)"
+              className="min-w-0 flex-1 rounded-md border border-line bg-paper px-5 py-3 text-[0.95rem] placeholder:text-ink-muted/60 focus:border-coffee focus:outline-none"
+            />
+            <button type="submit" className="shrink-0 rounded-md bg-coffee px-6 text-sm tracking-[0.12em] text-ivory transition-colors hover:bg-coffee-deep">
+              探す
+            </button>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div>
+              <label htmlFor="prefecture" className="sr-only">
+                県
+              </label>
+              <select id="prefecture" name="prefecture" defaultValue={filters.prefecture ?? ""} className={SELECT}>
+                <option value="">すべての県</option>
+                {PREFECTURES.map((p) => (
+                  <option key={p} value={p}>
+                    {p}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="city" className="sr-only">
+                市区町村
+              </label>
+              <select id="city" name="city" defaultValue={filters.city ?? ""} className={SELECT}>
+                <option value="">すべての市区町村</option>
+                {PREFECTURES.filter((p) => cities[p].length > 0).map((p) => (
+                  <optgroup key={p} label={p}>
+                    {cities[p].map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="type" className="sr-only">
+                お店の種類
+              </label>
+              <select id="type" name="type" defaultValue={filters.type ?? ""} className={SELECT}>
+                <option value="">すべての種類</option>
+                {SHOP_TYPES.map((t) => (
+                  <option key={t.value} value={t.value}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <label className="flex items-center gap-2 self-start text-sm text-ink-muted">
+            <input type="checkbox" name="verified" value="1" defaultChecked={filters.verifiedOnly} className="accent-coffee" />
+            確認済みのお店だけを表示する
           </label>
-          <input
-            id="q"
-            name="q"
-            type="search"
-            defaultValue={q}
-            maxLength={60}
-            placeholder="店名や地名で探す(例:焙煎、大垣、スタンド)"
-            className="min-w-0 flex-1 rounded-md border border-line bg-paper px-5 py-3 text-[0.95rem] placeholder:text-ink-muted/60 focus:border-coffee focus:outline-none"
-          />
-          <button type="submit" className="shrink-0 rounded-md bg-coffee px-6 text-sm tracking-[0.12em] text-ivory transition-colors hover:bg-coffee-deep">
-            探す
-          </button>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <div>
-            <label htmlFor="prefecture" className="sr-only">
-              県
-            </label>
-            <select id="prefecture" name="prefecture" defaultValue={filters.prefecture ?? ""} className={SELECT}>
-              <option value="">すべての県</option>
-              {PREFECTURES.map((p) => (
-                <option key={p} value={p}>
-                  {p}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="city" className="sr-only">
-              市区町村
-            </label>
-            <select id="city" name="city" defaultValue={filters.city ?? ""} className={SELECT}>
-              <option value="">すべての市区町村</option>
-              {PREFECTURES.filter((p) => cities[p].length > 0).map((p) => (
-                <optgroup key={p} label={p}>
-                  {cities[p].map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="type" className="sr-only">
-              お店の種類
-            </label>
-            <select id="type" name="type" defaultValue={filters.type ?? ""} className={SELECT}>
-              <option value="">すべての種類</option>
-              {SHOP_TYPES.map((t) => (
-                <option key={t.value} value={t.value}>
-                  {t.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-        <label className="flex items-center gap-2 self-start text-sm text-ink-muted">
-          <input type="checkbox" name="verified" value="1" defaultChecked={filters.verifiedOnly} className="accent-coffee" />
-          確認済みのお店だけを表示する
-        </label>
-      </Form>
+        </Form>
 
-      <nav aria-label="エリア" className="-mx-5 overflow-x-auto px-5 md:mx-0 md:px-0">
-        <ul className="flex gap-2 whitespace-nowrap md:flex-wrap">
-          <li>
-            <AreaChip href={areaHref()} active={!filters.prefecture} label="4県すべて" />
-          </li>
-          {PREFECTURES.map((p) => (
-            <li key={p}>
-              <AreaChip href={areaHref(p)} active={filters.prefecture === p && !filters.city} label={p} />
+        <nav aria-label="エリア" className="-mx-5 overflow-x-auto px-5 md:mx-0 md:px-0">
+          <ul className="flex gap-2 whitespace-nowrap md:flex-wrap">
+            <li>
+              <AreaChip href={areaHref()} active={!filters.prefecture} label="4県すべて" />
             </li>
-          ))}
-        </ul>
-      </nav>
+            {PREFECTURES.map((p) => (
+              <li key={p}>
+                <AreaChip href={areaHref(p)} active={filters.prefecture === p && !filters.city} label={p} />
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-      <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-3">
-        <p className="text-sm text-ink-muted" aria-live="polite">
-          {active.length > 0 ? `${active.join(" ・ ")} のお店 ` : "すべてのお店 "}
-          <span className="text-coffee">{fmt(cafes.length)}件</span>
-          {cafes.length > 0 ? (
-            <span className="ml-2 text-xs">
-              (確認済み {fmt(verifiedCount)}件{unverifiedCount > 0 ? `・未確認 ${fmt(unverifiedCount)}件` : ""}
-              {sampleCount > 0 ? `・サンプル ${fmt(sampleCount)}件` : ""})
-            </span>
-          ) : null}
-        </p>
-        {active.length > 0 ? (
-          <Link href="/cafes" className="text-xs text-coffee underline underline-offset-4">
-            条件をクリア
-          </Link>
-        ) : null}
-      </div>
-
-      {all.length === 0 ? (
-        <EmptyState title="掲載しているお店はまだありません">お店の情報は、取得元を確かめながら少しずつ追加していきます。</EmptyState>
-      ) : cafes.length === 0 ? (
-        <EmptyState
-          title="条件に合うお店が見つかりませんでした"
-          action={
-            <Link href="/cafes" className="text-sm text-coffee underline underline-offset-4">
-              すべてのお店を見る
+        <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-3">
+          <p className="text-sm text-ink-muted" aria-live="polite">
+            {active.length > 0 ? `${active.join(" ・ ")} のお店 ` : "すべてのお店 "}
+            <span className="text-coffee">{fmt(cafes.length)}件</span>
+            {cafes.length > 0 ? (
+              <span className="ml-2 text-xs">
+                (確認済み {fmt(verifiedCount)}件{unverifiedCount > 0 ? `・未確認 ${fmt(unverifiedCount)}件` : ""}
+                {sampleCount > 0 ? `・サンプル ${fmt(sampleCount)}件` : ""})
+              </span>
+            ) : null}
+          </p>
+          {active.length > 0 ? (
+            <Link href="/cafes" className="text-xs text-coffee underline underline-offset-4">
+              条件をクリア
             </Link>
-          }
-        >
-          別のことばで探すか、エリアや種類の条件を減らしてお試しください。
-        </EmptyState>
-      ) : (
-        <CafeExplorer
-          key={JSON.stringify(filters)}
-          cafes={explorerCafes}
-          favoriteIds={favoriteIds ? [...favoriteIds] : []}
-          signedIn={Boolean(user)}
-        />
-      )}
+          ) : null}
+        </div>
+
+        {all.length === 0 ? (
+          <EmptyState title="掲載しているお店はまだありません">お店の情報は、取得元を確かめながら少しずつ追加していきます。</EmptyState>
+        ) : cafes.length === 0 ? (
+          <EmptyState
+            title="条件に合うお店が見つかりませんでした"
+            action={
+              <Link href="/cafes" className="text-sm text-coffee underline underline-offset-4">
+                すべてのお店を見る
+              </Link>
+            }
+          >
+            別のことばで探すか、エリアや種類の条件を減らしてお試しください。上の「ウェブと SNS で探す」からも探せます。
+          </EmptyState>
+        ) : (
+          <CafeExplorer
+            key={JSON.stringify(filters)}
+            cafes={explorerCafes}
+            favoriteIds={favoriteIds ? [...favoriteIds] : []}
+            signedIn={Boolean(user)}
+          />
+        )}
+      </section>
     </div>
   );
 }
@@ -240,14 +257,13 @@ function SourcePolicy() {
         掲載情報について
       </h2>
       <p>
-        「確認済み」のお店は、各店の公式サイト、市や観光協会のページ、または公式 SNS で、店名と住所を確かめたものです。各お店のページに、取得元と確認した日を記しています。
+        載せているお店は、各店の公式サイト、市や観光協会のページ、または公式 SNS で、店名と住所を確かめたものです。各お店のページに、取得元と確認した日を記しています。
       </p>
       <p>
-        営業時間や定休日は変わることがあるため掲載していません。お出かけの前に、公式サイトや公式 SNS で最新の情報をご確認ください。「サンプル」と表示しているお店は、画面を確かめるための架空の店舗です。
+        営業時間や定休日は変わることがあるため掲載していません。お出かけの前に、公式サイトや公式 SNS で最新の情報をご確認ください。
       </p>
       <p>
-        「未確認」のお店は、だれでも編集できる地図データ OpenStreetMap の登録をもとに載せています(© OpenStreetMap contributors)。
-        閉店したお店や、コーヒーが中心ではないお店が含まれることがあります。運営者が確かめたものから、順に「確認済み」にしていきます。
+        「ウェブと SNS で探す」は、Google・Instagram などの検索ページを開くだけの機能です。開いた先の情報は、COFFEE ROADS では確かめていません。
       </p>
       <p>地図は OpenStreetMap を使っています。ピンの位置は目安です。</p>
     </aside>

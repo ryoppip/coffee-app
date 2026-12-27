@@ -11,6 +11,7 @@ import { LoadingState } from "@/components/ui/spinner";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { type Cafe, getCafeBySlug, getFavoriteCafeIds } from "@/lib/cafes/cafes";
 import { directionsUrl, formatCheckedOn } from "@/lib/cafes/labels";
+import { shopSearchServices } from "@/lib/cafes/web-search";
 
 export async function generateMetadata({ params }: PageProps<"/cafes/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -175,6 +176,24 @@ function Details({ cafe }: { cafe: Cafe }) {
           </a>
         </Row>
       ) : null}
+      <Row label="ほかで調べる">
+        <ul className="flex flex-wrap gap-2">
+          {shopSearchServices(cafe).map((s) => (
+            <li key={s.id}>
+              <a
+                href={s.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-baseline gap-1.5 rounded-full border border-line bg-paper px-3 py-1 text-xs text-coffee hover:border-coffee"
+              >
+                {s.label}
+                <span className="text-[0.65rem] text-ink-muted">{s.note}</span>
+                <span className="sr-only">(新しいタブで開きます)</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Row>
     </dl>
   );
 }
