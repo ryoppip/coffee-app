@@ -3,6 +3,7 @@ import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CafeExplorer, type ExplorerCafe } from "@/components/cafes/cafe-explorer";
+import { RecommendedCafes } from "@/components/cafes/recommended-cafes";
 import { WebSearchPanel } from "@/components/cafes/web-search-panel";
 import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -137,6 +138,8 @@ async function Results({ searchParams }: Pick<PageProps<"/cafes">, "searchParams
         defaultArea={filters.city ?? filters.prefecture ?? ""}
         defaultKeyword={q ?? ""}
       />
+
+      {active.length === 0 && !filters.verifiedOnly ? <RecommendedCafes cafes={all} favoriteIds={favoriteIds} /> : null}
 
       <section aria-labelledby="listed-cafes" className="flex flex-col gap-8">
         <div className="flex flex-col gap-2">
