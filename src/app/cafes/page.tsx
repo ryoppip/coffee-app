@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
-import { CafeExplorer } from "@/components/cafes/cafe-explorer";
+import { CafeExplorer, type ExplorerCafe } from "@/components/cafes/cafe-explorer";
 import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -59,16 +59,35 @@ async function Results({ searchParams }: Pick<PageProps<"/cafes">, "searchParams
     prefecture: cityPref ?? (isPrefecture(prefParam) ? prefParam : undefined),
     city: cityPref ? cityParam : undefined,
     type: isShopType(typeParam) ? typeParam : undefined,
+    verifiedOnly: first(params.verified) === "1",
   };
   const cafes = filterCafes(all, filters);
   const active = [q ? `「${q}」` : null, filters.city ?? filters.prefecture ?? null, filters.type ? shopTypeLabel(filters.type) : null].filter(Boolean);
-  const realCount = cafes.filter((c) => !c.is_sample).length;
+  const verifiedCount = cafes.filter((c) => !c.is_sample && c.verified).length;
+  const unverifiedCount = cafes.filter((c) => !c.verified).length;
+  const sampleCount = cafes.filter((c) => c.is_sample).length;
+  // ブラウザには一覧と地図に必要な項目だけを渡す(お店が多いため)
+  const explorerCafes: ExplorerCafe[] = cafes.map((c) => ({
+    id: c.id,
+    slug: c.slug,
+    name: c.name,
+    prefecture: c.prefecture,
+    city: c.city,
+    shop_types: c.shop_types,
+    description: c.description,
+    is_sample: c.is_sample,
+    verified: c.verified,
+    latitude: c.latitude,
+    longitude: c.longitude,
+  }));
+  const fmt = (n: number) => n.toLocaleString("ja-JP");
 
   const areaHref = (prefecture?: string) => {
     const sp = new URLSearchParams();
     if (q) sp.set("q", q);
     if (prefecture) sp.set("prefecture", prefecture);
     if (filters.type) sp.set("type", filters.type);
+    if (filters.verifiedOnly) sp.set("verified", "1");
     const s = sp.toString();
     return s ? `/cafes?${s}` : "/cafes";
   };
@@ -138,6 +157,10 @@ async function Results({ searchParams }: Pick<PageProps<"/cafes">, "searchParams
             </select>
           </div>
         </div>
+        <label className="flex items-center gap-2 self-start text-sm text-ink-muted">
+          <input type="checkbox" name="verified" value="1" defaultChecked={filters.verifiedOnly} className="accent-coffee" />
+          確認済みのお店だけを表示する
+        </label>
       </Form>
 
       <nav aria-label="エリア" className="-mx-5 overflow-x-auto px-5 md:mx-0 md:px-0">
@@ -156,8 +179,13 @@ async function Results({ searchParams }: Pick<PageProps<"/cafes">, "searchParams
       <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-3">
         <p className="text-sm text-ink-muted" aria-live="polite">
           {active.length > 0 ? `${active.join(" ・ ")} のお店 ` : "すべてのお店 "}
-          <span className="text-coffee">{cafes.length}件</span>
-          {cafes.length > 0 ? <span className="ml-2 text-xs">(実在 {realCount}件・サンプル {cafes.length - realCount}件)</span> : null}
+          <span className="text-coffee">{fmt(cafes.length)}件</span>
+          {cafes.length > 0 ? (
+            <span className="ml-2 text-xs">
+              (確認済み {fmt(verifiedCount)}件{unverifiedCount > 0 ? `・未確認 ${fmt(unverifiedCount)}件` : ""}
+              {sampleCount > 0 ? `・サンプル ${fmt(sampleCount)}件` : ""})
+            </span>
+          ) : null}
         </p>
         {active.length > 0 ? (
           <Link href="/cafes" className="text-xs text-coffee underline underline-offset-4">
@@ -180,7 +208,12 @@ async function Results({ searchParams }: Pick<PageProps<"/cafes">, "searchParams
           別のことばで探すか、エリアや種類の条件を減らしてお試しください。
         </EmptyState>
       ) : (
-        <CafeExplorer cafes={cafes} favoriteIds={favoriteIds ? [...favoriteIds] : []} signedIn={Boolean(user)} />
+        <CafeExplorer
+          key={JSON.stringify(filters)}
+          cafes={explorerCafes}
+          favoriteIds={favoriteIds ? [...favoriteIds] : []}
+          signedIn={Boolean(user)}
+        />
       )}
     </div>
   );
@@ -207,12 +240,16 @@ function SourcePolicy() {
         掲載情報について
       </h2>
       <p>
-        実在のお店は、各店の公式サイト、または県の観光連盟が公開している記事で、店名と住所を確かめたものだけを掲載しています。各お店のページに、取得元と確認した日を記しています。
+        「確認済み」のお店は、各店の公式サイト、市や観光協会のページ、または公式 SNS で、店名と住所を確かめたものです。各お店のページに、取得元と確認した日を記しています。
       </p>
       <p>
         営業時間や定休日は変わることがあるため掲載していません。お出かけの前に、公式サイトや公式 SNS で最新の情報をご確認ください。「サンプル」と表示しているお店は、画面を確かめるための架空の店舗です。
       </p>
-      <p>地図は OpenStreetMap を使っています。ピンの位置は住所から求めた目安です。</p>
+      <p>
+        「未確認」のお店は、だれでも編集できる地図データ OpenStreetMap の登録をもとに載せています(© OpenStreetMap contributors)。
+        閉店したお店や、コーヒーが中心ではないお店が含まれることがあります。運営者が確かめたものから、順に「確認済み」にしていきます。
+      </p>
+      <p>地図は OpenStreetMap を使っています。ピンの位置は目安です。</p>
     </aside>
   );
 }

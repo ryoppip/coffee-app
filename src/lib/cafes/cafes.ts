@@ -32,12 +32,22 @@ export type Cafe = Pick<
   | "source_url"
   | "source_checked_on"
   | "is_sample"
+  | "verified"
 >;
 
 const COLUMNS =
-  "id, slug, name, prefecture, city, address, latitude, longitude, shop_types, description, features, business_hours, regular_holiday, website_url, instagram_url, source_name, source_url, source_checked_on, is_sample";
+  "id, slug, name, prefecture, city, address, latitude, longitude, shop_types, description, features, business_hours, regular_holiday, website_url, instagram_url, source_name, source_url, source_checked_on, is_sample, verified";
 
-/** 公開中の店舗すべて(件数が少ないため一括で取得し、絞り込みはアプリ側で行う) */
+/** 一覧での並び順:確認済みの実在店舗 → 未確認(OpenStreetMap)→ サンプル */
+function group(c: Pick<Cafe, "is_sample" | "verified">): number {
+  if (c.is_sample) return 2;
+  return c.verified ? 0 : 1;
+}
+
+// Supabase(PostgREST)は1回の取得で返す行数に上限(既定 1000 行)があるため、分けて読む
+const PAGE = 1000;
+
+/** 公開中の店舗すべて(絞り込みはアプリ側で行う。数千件程度までを想定) */
 export async function getPublishedCafes(): Promise<Cafe[]> {
   "use cache";
   cacheLife("hours");
@@ -45,12 +55,23 @@ export async function getPublishedCafes(): Promise<Cafe[]> {
 
   const supabase = createSupabasePublicClient();
   if (!supabase) return [];
-  const { data, error } = await supabase.from("cafes").select(COLUMNS).order("is_sample").order("prefecture").order("city").order("name");
-  if (error) throw new Error(`店舗の取得に失敗しました: ${error.message}`);
-  // 実在店舗を先に、県はサイト内の表記順(愛知・岐阜・三重・静岡)に並べる(sort は安定なので市区町村・店名の順は保たれる)
-  return [...data].sort(
-    (a, b) => Number(a.is_sample) - Number(b.is_sample) || PREFECTURES.indexOf(a.prefecture) - PREFECTURES.indexOf(b.prefecture),
-  );
+  const rows: Cafe[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase
+      .from("cafes")
+      .select(COLUMNS)
+      .order("is_sample")
+      .order("prefecture")
+      .order("city")
+      .order("name")
+      .order("id")
+      .range(from, from + PAGE - 1);
+    if (error) throw new Error(`店舗の取得に失敗しました: ${error.message}`);
+    rows.push(...data);
+    if (data.length < PAGE) break;
+  }
+  // 確認済みの実在店舗を先に、県はサイト内の表記順(愛知・岐阜・三重・静岡)に並べる(sort は安定なので市区町村・店名の順は保たれる)
+  return rows.sort((a, b) => group(a) - group(b) || PREFECTURES.indexOf(a.prefecture) - PREFECTURES.indexOf(b.prefecture));
 }
 
 export async function getCafeBySlug(slug: string): Promise<Cafe | null> {
@@ -58,7 +79,7 @@ export async function getCafeBySlug(slug: string): Promise<Cafe | null> {
   return cafes.find((c) => c.slug === slug) ?? null;
 }
 
-export type CafeFilters = { q?: string; prefecture?: Prefecture; city?: string; type?: ShopType };
+export type CafeFilters = { q?: string; prefecture?: Prefecture; city?: string; type?: ShopType; verifiedOnly?: boolean };
 
 function normalize(text: string): string {
   return text.normalize("NFKC").toLowerCase();
@@ -68,6 +89,7 @@ function normalize(text: string): string {
 export function filterCafes(cafes: readonly Cafe[], filters: CafeFilters): Cafe[] {
   const words = filters.q ? normalize(filters.q).split(/\s+/).filter(Boolean).slice(0, 5) : [];
   return cafes.filter((c) => {
+    if (filters.verifiedOnly && !c.verified) return false;
     if (filters.prefecture && c.prefecture !== filters.prefecture) return false;
     if (filters.city && c.city !== filters.city) return false;
     if (filters.type && !c.shop_types.includes(filters.type)) return false;

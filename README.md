@@ -67,12 +67,15 @@ npm install
      - `20261224000000_rename_brand_coffee_roads.sql`(記事などの旧アプリ名を COFFEE ROADS に置き換え)
      - `20261225000000_records_rules.sql`(記録:抽出器具の一覧・ハゼの時間・写真の保存先と容量・生豆名の重複防止)
      - `20261227000000_cafe_candidates.sql`(店舗:OpenStreetMap から集めたお店の候補。管理者だけが読み書きできる)
+     - `20261227010000_cafes_verified.sql`(店舗:確認済みかどうか・OpenStreetMap の要素)
    - `supabase/seeds/01_categories.sql`(図鑑・クイズのカテゴリ)
    - `supabase/seeds/02_articles.sql`・`03_articles.sql`(図鑑記事33本と関連記事)
    - `supabase/seeds/04_courses.sql`(学習コース10・レッスン30。記事の後に実行)
    - `supabase/seeds/05_quiz.sql`(クイズ81問。記事の後に実行)
    - `supabase/seeds/06_cafes.sql`(店舗:サンプル8件と、取得元を確認した実在店舗8件)
    - `supabase/seeds/07_cafes_more.sql`(店舗:取得元を確認した実在店舗の追加20件。06 の後に実行)
+   - `supabase/seeds/08_cafes_osm_aichi.sql`・`_gifu`・`_mie`・`_shizuoka`(店舗:OpenStreetMap の登録をもとにした「未確認」のお店 約1,350件。
+     `node scripts/generate-osm-cafes.mjs` で最新の情報から作り直せます。確認済みにしたお店は上書きしません)
    - Supabase CLI を使う場合は `supabase link` のあと `supabase db push` でも適用できます。
 3. **Authentication > URL Configuration** で次を設定します。
    - Site URL:`http://localhost:3000`(本番では Vercel の URL)
@@ -94,6 +97,9 @@ npm install
 - 地図は Leaflet + OpenStreetMap のタイル(API キー不要)。経路は Google マップの経路 URL を開きます(API キー不要)。
   OpenStreetMap のタイルは[利用ポリシー](https://operations.osmfoundation.org/policies/tiles/)の範囲で使います。
   利用者が増えたら、商用のタイル配信サービスへの切り替えを検討してください。
+- お店には「確認済み」(運営者が店名・住所を確かめた)と「未確認」(OpenStreetMap の登録をもとにした)があります。
+  未確認のお店は、一覧と詳細ページに「未確認(OpenStreetMap)」と表示し、出典と取得日を示します。
+  確かめたら、管理画面の編集で「確認済み」にし、取得元を確かめたページに書き換えます。
 - 緯度・経度は管理画面の「住所から位置を求める」で、国土地理院の住所検索から目安を入れられます。
 - **お店の候補を集める**:管理画面の「お店の候補」(`/admin/cafes/candidates`)で県を選んで「候補を集める」を押すと、
   OpenStreetMap(Overpass API、キー不要)からカフェとコーヒー豆の店を取り込みます(チェーン店は除く)。

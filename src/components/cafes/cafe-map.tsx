@@ -1,7 +1,7 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import type { Map as LeafletMap, Marker } from "leaflet";
+import type { CircleMarker, Map as LeafletMap, Marker } from "leaflet";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -12,7 +12,15 @@ export type MapCafe = {
   latitude: number;
   longitude: number;
   isSample: boolean;
+  /** false なら未確認のお店(小さな点で描く。数が多くても軽いよう canvas に描く) */
+  verified: boolean;
 };
+
+type Pin = { kind: "pin"; layer: Marker; cafe: MapCafe } | { kind: "dot"; layer: CircleMarker; cafe: MapCafe };
+
+// 未確認のお店の点。canvas には CSS 変数を渡せないため、globals.css のトークンの値を使う(paper / coffee-soft / terracotta)
+const DOT_STYLE = { radius: 4, color: "#fbf8f1", weight: 1, fillColor: "#7b5b45", fillOpacity: 0.8 };
+const DOT_SELECTED = { radius: 8, color: "#fbf8f1", weight: 2, fillColor: "#b4532e", fillOpacity: 1 };
 
 type Props = {
   cafes: readonly MapCafe[];
@@ -43,7 +51,8 @@ export function CafeMap({ cafes, selectedId = null, onSelect, linkToDetail = tru
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
-  const markersRef = useRef(new Map<string, Marker>());
+  const markersRef = useRef(new Map<string, Pin>());
+  const prevSelectedRef = useRef<string | null>(null);
   const leafletRef = useRef<typeof import("leaflet") | null>(null);
   const onSelectRef = useRef(onSelect);
   const interactedRef = useRef(false);
@@ -54,7 +63,7 @@ export function CafeMap({ cafes, selectedId = null, onSelect, linkToDetail = tru
   }, [onSelect]);
 
   // 画面の再描画で配列が作り直されても、店舗と位置が同じなら地図は作り直さない
-  const cafesKey = cafes.map((c) => `${c.id}:${c.latitude}:${c.longitude}:${c.isSample ? 1 : 0}`).join("|");
+  const cafesKey = cafes.map((c) => `${c.id}:${c.latitude}:${c.longitude}:${c.isSample ? 1 : 0}${c.verified ? 1 : 0}`).join("|");
   const cafesRef = useRef(cafes);
   useEffect(() => {
     cafesRef.current = cafes;
@@ -70,7 +79,7 @@ export function CafeMap({ cafes, selectedId = null, onSelect, linkToDetail = tru
       .then((L) => {
         if (cancelled || !containerRef.current) return;
         leafletRef.current = L;
-        const map = L.map(containerRef.current, { scrollWheelZoom: false });
+        const map = L.map(containerRef.current, { scrollWheelZoom: false, preferCanvas: true });
         mapRef.current = map;
         map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noreferrer">Leaflet</a>');
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -78,12 +87,17 @@ export function CafeMap({ cafes, selectedId = null, onSelect, linkToDetail = tru
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors',
         }).addTo(map);
 
-        for (const cafe of cafes) {
-          const marker = L.marker([cafe.latitude, cafe.longitude], {
-            title: cafe.name,
-            alt: cafe.name,
-            icon: L.divIcon({ className: "", html: pinHtml(cafe.isSample, false), iconSize: [20, 20], iconAnchor: [10, 10] }),
-          }).addTo(map);
+        // 未確認の点を先に描き、確認済みのピンをその上に重ねる
+        const ordered = [...cafes].sort((a, b) => Number(a.verified) - Number(b.verified));
+        for (const cafe of ordered) {
+          const marker: Marker | CircleMarker = cafe.verified
+            ? L.marker([cafe.latitude, cafe.longitude], {
+                title: cafe.name,
+                alt: cafe.name,
+                icon: L.divIcon({ className: "", html: pinHtml(cafe.isSample, false), iconSize: [20, 20], iconAnchor: [10, 10] }),
+              })
+            : L.circleMarker([cafe.latitude, cafe.longitude], DOT_STYLE);
+          marker.addTo(map);
 
           // 吹き出しは DOM で組み立てる(店名を HTML として解釈させない)
           const popup = document.createElement("div");
@@ -92,10 +106,10 @@ export function CafeMap({ cafes, selectedId = null, onSelect, linkToDetail = tru
           name.className = "text-sm text-coffee";
           name.textContent = cafe.name;
           popup.append(name);
-          if (cafe.isSample) {
+          if (cafe.isSample || !cafe.verified) {
             const note = document.createElement("span");
             note.className = "text-xs text-ink-muted";
-            note.textContent = "サンプル(架空の店舗)";
+            note.textContent = cafe.isSample ? "サンプル(架空の店舗)" : "未確認(OpenStreetMap の登録)";
             popup.append(note);
           }
           if (linkToDetail) {
@@ -111,7 +125,7 @@ export function CafeMap({ cafes, selectedId = null, onSelect, linkToDetail = tru
           }
           marker.bindPopup(popup, { closeButton: false });
           marker.on("click", () => onSelectRef.current?.(cafe.id));
-          markers.set(cafe.id, marker);
+          markers.set(cafe.id, marker instanceof L.CircleMarker ? { kind: "dot", layer: marker, cafe } : { kind: "pin", layer: marker as Marker, cafe });
         }
 
         // 表示サイズが変わったら描き直し、利用者がまだ地図を動かしていなければ表示範囲を合わせ直す
@@ -148,6 +162,7 @@ export function CafeMap({ cafes, selectedId = null, onSelect, linkToDetail = tru
       mapRef.current?.remove();
       mapRef.current = null;
       markers.clear();
+      prevSelectedRef.current = null;
     };
   }, [cafesKey, linkToDetail, router]);
 
@@ -156,18 +171,27 @@ export function CafeMap({ cafes, selectedId = null, onSelect, linkToDetail = tru
     const L = leafletRef.current;
     const map = mapRef.current;
     if (!L || !map || status !== "ready") return;
-    for (const cafe of cafesRef.current) {
-      const marker = markersRef.current.get(cafe.id);
-      if (!marker) continue;
-      const selected = cafe.id === selectedId;
-      marker.setIcon(L.divIcon({ className: "", html: pinHtml(cafe.isSample, selected), iconSize: [20, 20], iconAnchor: [10, 10] }));
-      marker.setZIndexOffset(selected ? 1000 : 0);
-      if (selected) {
-        interactedRef.current = true;
-        map.panTo(marker.getLatLng());
-        marker.openPopup();
+    // 前に選んでいたお店と、今選んだお店だけを描き直す(お店が多くても軽く保つ)
+    const style = (pin: Pin, selected: boolean) => {
+      if (pin.kind === "dot") {
+        pin.layer.setStyle(selected ? DOT_SELECTED : DOT_STYLE);
+        pin.layer.setRadius(selected ? DOT_SELECTED.radius : DOT_STYLE.radius);
+        if (selected) pin.layer.bringToFront();
+      } else {
+        pin.layer.setIcon(L.divIcon({ className: "", html: pinHtml(pin.cafe.isSample, selected), iconSize: [20, 20], iconAnchor: [10, 10] }));
+        pin.layer.setZIndexOffset(selected ? 1000 : 0);
       }
+    };
+    const prev = prevSelectedRef.current ? markersRef.current.get(prevSelectedRef.current) : undefined;
+    if (prev && prevSelectedRef.current !== selectedId) style(prev, false);
+    const current = selectedId ? markersRef.current.get(selectedId) : undefined;
+    if (current) {
+      style(current, true);
+      interactedRef.current = true;
+      map.panTo(current.layer.getLatLng());
+      current.layer.openPopup();
     }
+    prevSelectedRef.current = current ? selectedId : null;
   }, [cafesKey, selectedId, status]);
 
   return (

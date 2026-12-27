@@ -45,6 +45,22 @@ export async function importOsmCandidates(_prev: ImportState, formData: FormData
   if (readError) return { error: "候補を読み込めませんでした。時間をおいてお試しください。" };
   const existing = new Map(existingRows.map((r) => [`${r.osm_type}/${r.osm_id}`, r]));
 
+  // すでにお店として載っている(未確認のお店を含む)OpenStreetMap の要素は候補にしない
+  const listed = new Set<string>();
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase
+      .from("cafes")
+      .select("osm_ref")
+      .eq("prefecture", prefecture)
+      .not("osm_ref", "is", null)
+      .order("id")
+      .range(from, from + 999);
+    if (error) return { error: "お店を読み込めませんでした。時間をおいてお試しください。" };
+    for (const r of data) if (r.osm_ref) listed.add(r.osm_ref);
+    if (data.length < 1000) break;
+  }
+  fetched = fetched.filter((c) => !listed.has(`${c.osm_type}/${c.osm_id}`));
+
   // 新しい候補だけ、位置から市区町村と町名を求める(国土地理院)
   const fresh = fetched.filter((c) => !existing.has(`${c.osm_type}/${c.osm_id}`));
   const reversed = await mapWithLimit(fresh, 6, (c) => reverseGeocode(prefecture, c.latitude, c.longitude));
@@ -89,7 +105,7 @@ export async function importOsmCandidates(_prev: ImportState, formData: FormData
   refresh();
   const added = rows.filter((r) => !existing.has(`${r.osm_type}/${r.osm_id}`)).length;
   return {
-    message: `${prefecture}:OpenStreetMap で ${rows.length}件のカフェ・コーヒー豆の店が見つかりました。新しい候補は ${added}件です。`,
+    message: `${prefecture}:まだ載っていないカフェ・コーヒー豆の店が OpenStreetMap で ${rows.length}件見つかりました。新しい候補は ${added}件です(すでに未確認のお店として載っている ${listed.size}件は除いています)。`,
   };
 }
 
@@ -134,6 +150,9 @@ export async function createDraftFromCandidate(formData: FormData): Promise<void
         source_checked_on: todayInJapan(),
         is_sample: false,
         status: "draft",
+        // 確かめるまでは未確認。編集画面で「確認済み」にする
+        verified: false,
+        osm_ref: `${c.osm_type}/${c.osm_id}`,
       })
       .select("id")
       .single();

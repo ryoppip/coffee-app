@@ -94,8 +94,13 @@ async function Candidates({ searchParams }: Pick<PageProps<"/admin/cafes/candida
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
 
   // 登録済みのお店と同じかもしれない候補に印を付ける(近い位置、または同じ店名)
-  const { data: cafes } = await supabase.from("cafes").select("id, name, latitude, longitude").eq("is_sample", false);
-  const known = (cafes ?? []).map((c) => ({ ...c, key: normalizeShopName(c.name) }));
+  const cafes: { id: string; name: string; latitude: number | null; longitude: number | null }[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data } = await supabase.from("cafes").select("id, name, latitude, longitude").eq("is_sample", false).order("id").range(from, from + 999);
+    cafes.push(...(data ?? []));
+    if (!data || data.length < 1000) break;
+  }
+  const known = cafes.map((c) => ({ ...c, key: normalizeShopName(c.name) }));
   const similar = (c: (typeof candidates)[number]) => {
     const key = normalizeShopName(c.name);
     return known.find(

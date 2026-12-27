@@ -220,6 +220,10 @@ export type CafeRow = Timestamps & {
   source_checked_on: string | null;
   is_sample: boolean;
   status: ContentStatus;
+  /** 運営者が店名・住所を確かめたら true。OpenStreetMap の登録だけをもとにしたお店は false */
+  verified: boolean;
+  /** OpenStreetMap の要素(node/123 など) */
+  osm_ref: string | null;
 };
 
 export type CafeCandidateKind = "cafe" | "coffee_shop";

@@ -34,6 +34,7 @@ function toValues(cafe: EditableCafe | null): CafeFormValues {
     sourceUrl: cafe?.source_url ?? "",
     sourceCheckedOn: cafe?.source_checked_on ?? "",
     isSample: cafe?.is_sample ?? false,
+    verified: cafe?.verified ?? true,
     status: cafe?.status ?? "draft",
   };
 }
@@ -92,6 +93,17 @@ export function CafeEditor({ cafe, created = false }: { cafe: EditableCafe | nul
             </select>
           </div>
         </div>
+        <label className="flex items-start gap-3 rounded-lg border border-line bg-paper px-4 py-3 text-sm">
+          <input type="checkbox" name="verified" defaultChecked={initial.verified} className="mt-1 accent-coffee" />
+          <span>
+            確認済み
+            <span className="block text-xs text-ink-muted">
+              公式サイトや SNS で、営業していることと店名・住所を確かめたら付けます。外すと、一覧と詳細ページに「未確認」と表示されます。
+              確かめたら、取得元をそのページに書き換えてください。
+            </span>
+            {fe.verified ? <span className="block text-xs text-danger">{fe.verified}</span> : null}
+          </span>
+        </label>
         <label className="flex items-start gap-3 rounded-lg border border-line bg-paper px-4 py-3 text-sm">
           <input type="checkbox" name="isSample" defaultChecked={initial.isSample} className="mt-1 accent-coffee" />
           <span>

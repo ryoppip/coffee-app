@@ -9,9 +9,10 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { type FieldErrors, toFieldErrors } from "@/lib/validation/auth";
 import { type CafeFormField, cafeFormSchema } from "@/lib/validation/cafe";
 
-export type CafeFormValues = Record<Exclude<CafeFormField, "shopTypes" | "isSample">, string> & {
+export type CafeFormValues = Record<Exclude<CafeFormField, "shopTypes" | "isSample" | "verified">, string> & {
   shopTypes: string[];
   isSample: boolean;
+  verified: boolean;
 };
 
 export type CafeFormState = {
@@ -57,6 +58,7 @@ export async function saveCafe(_prev: CafeFormState, formData: FormData): Promis
     ...(Object.fromEntries(TEXT_FIELDS.map((f) => [f, String(formData.get(f) ?? "")])) as Record<(typeof TEXT_FIELDS)[number], string>),
     shopTypes: formData.getAll("shopTypes").map(String),
     isSample: formData.get("isSample") === "on",
+    verified: formData.get("verified") === "on",
   };
   const parsed = cafeFormSchema.safeParse(raw);
   if (!parsed.success) return { error: "入力内容を確認してください。", fieldErrors: toFieldErrors(parsed.error), values: raw };
@@ -85,6 +87,7 @@ export async function saveCafe(_prev: CafeFormState, formData: FormData): Promis
     source_url: v.sourceUrl,
     source_checked_on: v.sourceCheckedOn,
     is_sample: v.isSample,
+    verified: v.verified,
     status: v.status,
   };
 

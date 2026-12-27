@@ -60,11 +60,15 @@ export const cafeFormSchema = z
       .refine((v) => v === "" || /^\d{4}-\d{2}-\d{2}$/.test(v), "日付を選んでください")
       .transform((v) => (v === "" ? null : v)),
     isSample: z.boolean(),
+    verified: z.boolean(),
     status: z.enum(["draft", "published"], { error: "公開状態を選んでください" }),
   })
   .superRefine((v, ctx) => {
     if ((v.latitude === null) !== (v.longitude === null)) {
       ctx.addIssue({ code: "custom", path: [v.latitude === null ? "latitude" : "longitude"], message: "緯度と経度は両方入力してください" });
+    }
+    if (v.isSample && !v.verified) {
+      ctx.addIssue({ code: "custom", path: ["verified"], message: "サンプルのお店は「確認済み」のままにしてください" });
     }
     if (!v.isSample) {
       if (!v.sourceUrl) ctx.addIssue({ code: "custom", path: ["sourceUrl"], message: "実在のお店は、情報を確かめたページの URL が必要です" });
@@ -92,4 +96,5 @@ export type CafeFormField =
   | "sourceUrl"
   | "sourceCheckedOn"
   | "isSample"
+  | "verified"
   | "status";

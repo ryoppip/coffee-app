@@ -151,7 +151,7 @@ async function loadMunicipalities(): Promise<Map<string, { prefecture: string; c
   const text = await res.text();
   const map = new Map<string, { prefecture: string; city: string }>();
   for (const m of text.matchAll(/MUNI_ARRAY\["(\d+)"\]\s*=\s*'([^']*)'/g)) {
-    const [, , prefecture, , city] = m[2].split(",");
+    const [, prefecture, , city] = m[2].split(",");
     if (prefecture && city) map.set(m[1].padStart(5, "0"), { prefecture, city: city.replace(/[\s\u3000]/g, "") });
   }
   muniCache = map;

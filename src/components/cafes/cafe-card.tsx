@@ -11,6 +11,18 @@ export function SampleBadge() {
   );
 }
 
+/** OpenStreetMap の登録をもとに載せている、まだ確かめていないお店の印 */
+export function UnverifiedBadge() {
+  return (
+    <span className="inline-block rounded-full border border-line bg-ivory px-2.5 py-0.5 text-[0.7rem] tracking-[0.08em] text-ink-muted">
+      未確認(OpenStreetMap)
+    </span>
+  );
+}
+
+/** 一覧のカードに必要な項目 */
+export type CardCafe = Pick<Cafe, "id" | "slug" | "name" | "prefecture" | "city" | "shop_types" | "description" | "is_sample" | "verified">;
+
 export function ShopTypeChips({ types }: { types: readonly string[] }) {
   if (types.length === 0) return null;
   return (
@@ -25,7 +37,7 @@ export function ShopTypeChips({ types }: { types: readonly string[] }) {
 }
 
 type CafeCardProps = {
-  cafe: Cafe;
+  cafe: CardCafe;
   favorite: boolean;
   signedIn: boolean;
   selected?: boolean;
@@ -56,6 +68,10 @@ export function CafeCard({ cafe, favorite, signedIn, selected = false, mapButton
       {cafe.is_sample ? (
         <div>
           <SampleBadge />
+        </div>
+      ) : !cafe.verified ? (
+        <div>
+          <UnverifiedBadge />
         </div>
       ) : null}
       <ShopTypeChips types={cafe.shop_types} />

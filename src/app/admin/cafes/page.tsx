@@ -20,21 +20,41 @@ export default function AdminCafesPage({ searchParams }: PageProps<"/admin/cafes
   );
 }
 
+const PER_PAGE = 50;
+
+const VIEWS = [
+  { value: "verified", label: "確認済み" },
+  { value: "unverified", label: "未確認(OpenStreetMap など)" },
+] as const;
+
 async function AdminCafes({ searchParams }: Pick<PageProps<"/admin/cafes">, "searchParams">) {
   await requireAdmin("/admin/cafes");
   const params = await searchParams;
+  const view = params.view === "unverified" ? "unverified" : "verified";
+  const pageParam = Array.isArray(params.page) ? params.page[0] : params.page;
+  const page = Math.max(1, Number.parseInt(pageParam ?? "1", 10) || 1);
   const supabase = await createSupabaseServerClient();
-  const { data, error } = supabase
-    ? await supabase
-        .from("cafes")
-        .select("id, slug, name, prefecture, city, status, is_sample, source_name, source_checked_on")
-        .order("is_sample")
-        .order("prefecture")
-        .order("name")
-    : { data: [], error: null };
-  if (error) throw new Error(`お店の取得に失敗しました: ${error.message}`);
-  const cafes = data ?? [];
-  const real = cafes.filter((c) => !c.is_sample).length;
+  if (!supabase) return <Notice tone="error">Supabase の接続設定が見つかりません。</Notice>;
+
+  const [list, verifiedCount, unverifiedCount, sampleCount] = await Promise.all([
+    supabase
+      .from("cafes")
+      .select("id, slug, name, prefecture, city, status, is_sample, source_name, source_checked_on", { count: "exact" })
+      .eq("verified", view === "verified")
+      .order("is_sample")
+      .order("prefecture")
+      .order("name")
+      .order("id")
+      .range((page - 1) * PER_PAGE, page * PER_PAGE - 1),
+    supabase.from("cafes").select("id", { count: "exact", head: true }).eq("verified", true).eq("is_sample", false),
+    supabase.from("cafes").select("id", { count: "exact", head: true }).eq("verified", false),
+    supabase.from("cafes").select("id", { count: "exact", head: true }).eq("is_sample", true),
+  ]);
+  if (list.error) throw new Error(`お店の取得に失敗しました: ${list.error.message}`);
+  const cafes = list.data;
+  const pages = Math.max(1, Math.ceil((list.count ?? 0) / PER_PAGE));
+  const total = (verifiedCount.count ?? 0) + (unverifiedCount.count ?? 0) + (sampleCount.count ?? 0);
+  const pageHref = (n: number) => `/admin/cafes?view=${view}${n > 1 ? `&page=${n}` : ""}`;
 
   return (
     <div className="flex flex-col gap-10">
@@ -43,7 +63,7 @@ async function AdminCafes({ searchParams }: Pick<PageProps<"/admin/cafes">, "sea
           as="h1"
           eyebrow="カフェ"
           title="お店"
-          description={`全${cafes.length}件(実在 ${real}件・サンプル ${cafes.length - real}件、下書きを含む)`}
+          description={`全${total}件(確認済み ${verifiedCount.count ?? 0}件・未確認 ${unverifiedCount.count ?? 0}件・サンプル ${sampleCount.count ?? 0}件、下書きを含む)`}
         />
         <div className="flex flex-wrap gap-3">
           <ButtonLink href="/admin/cafes/candidates" variant="secondary">
@@ -54,6 +74,20 @@ async function AdminCafes({ searchParams }: Pick<PageProps<"/admin/cafes">, "sea
       </div>
       {params.deleted ? <Notice tone="success">お店を削除しました。</Notice> : null}
       {params.error ? <Notice tone="error">操作を完了できませんでした。もう一度お試しください。</Notice> : null}
+      <nav aria-label="お店の絞り込み" className="flex flex-wrap gap-2">
+        {VIEWS.map((v) => (
+          <Link
+            key={v.value}
+            href={`/admin/cafes?view=${v.value}`}
+            aria-current={v.value === view ? "page" : undefined}
+            className={`rounded-full border px-4 py-1.5 text-sm ${
+              v.value === view ? "border-coffee bg-coffee text-ivory" : "border-line bg-paper text-ink-muted hover:text-coffee"
+            }`}
+          >
+            {v.label}
+          </Link>
+        ))}
+      </nav>
       {cafes.length === 0 ? (
         <EmptyState title="お店はまだありません" action={<ButtonLink href="/admin/cafes/new" variant="secondary">最初のお店を登録する</ButtonLink>} />
       ) : (
@@ -91,6 +125,23 @@ async function AdminCafes({ searchParams }: Pick<PageProps<"/admin/cafes">, "sea
           </table>
         </div>
       )}
+      {pages > 1 ? (
+        <nav aria-label="ページ" className="flex items-center justify-center gap-4 text-sm">
+          {page > 1 ? (
+            <Link href={pageHref(page - 1)} className="text-coffee underline underline-offset-4">
+              前へ
+            </Link>
+          ) : null}
+          <span className="font-mono text-xs text-ink-muted">
+            {page} / {pages}
+          </span>
+          {page < pages ? (
+            <Link href={pageHref(page + 1)} className="text-coffee underline underline-offset-4">
+              次へ
+            </Link>
+          ) : null}
+        </nav>
+      ) : null}
     </div>
   );
 }

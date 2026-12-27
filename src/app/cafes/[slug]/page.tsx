@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { SampleBadge, ShopTypeChips } from "@/components/cafes/cafe-card";
+import { SampleBadge, ShopTypeChips, UnverifiedBadge } from "@/components/cafes/cafe-card";
 import { CafeMap } from "@/components/cafes/cafe-map";
 import { CafeFavoriteToggle } from "@/components/cafes/favorite-toggle";
 import { buttonClass } from "@/components/ui/button";
@@ -56,6 +56,12 @@ async function CafeContent({ params }: Pick<PageProps<"/cafes/[slug]">, "params"
           <p role="note" className="rounded-card border border-beige-deep bg-beige/40 px-5 py-4 text-sm leading-relaxed text-ink">
             このお店は、画面を確かめるための<strong className="font-medium">架空のサンプル</strong>です。実在するお店ではありません。
           </p>
+        ) : !cafe.verified ? (
+          <p role="note" className="rounded-card border border-line bg-cream px-5 py-4 text-sm leading-relaxed text-ink">
+            このお店は、OpenStreetMap の登録をもとに載せています。COFFEE ROADS では
+            <strong className="font-medium">まだ営業しているか・住所が正しいかを確かめていません</strong>
+            。お出かけの前に、お店の公式サイトや SNS、地図アプリなどでご確認ください。
+          </p>
         ) : null}
 
         <header className="flex flex-col gap-5">
@@ -63,7 +69,7 @@ async function CafeContent({ params }: Pick<PageProps<"/cafes/[slug]">, "params"
             <p className="text-xs tracking-[0.12em] text-ink-muted">
               {cafe.prefecture} {cafe.city}
             </p>
-            {cafe.is_sample ? <SampleBadge /> : null}
+            {cafe.is_sample ? <SampleBadge /> : !cafe.verified ? <UnverifiedBadge /> : null}
           </div>
           <h1 className="heading-serif text-3xl leading-snug text-coffee md:text-4xl">{cafe.name}</h1>
           <ShopTypeChips types={cafe.shop_types} />
@@ -84,13 +90,17 @@ async function CafeContent({ params }: Pick<PageProps<"/cafes/[slug]">, "params"
             {location ? (
               <>
                 <CafeMap
-                  cafes={[{ id: cafe.id, slug: cafe.slug, name: cafe.name, ...location, isSample: cafe.is_sample }]}
+                  cafes={[{ id: cafe.id, slug: cafe.slug, name: cafe.name, ...location, isSample: cafe.is_sample, verified: true }]}
                   linkToDetail={false}
                   label={`${cafe.name}の地図`}
                   className="h-80 md:h-96"
                 />
                 <p className="text-xs text-ink-muted">
-                  {cafe.is_sample ? "サンプルのため、市区町村の中心付近を表示しています。" : "ピンの位置は住所から求めた目安です。"}
+                  {cafe.is_sample
+                    ? "サンプルのため、市区町村の中心付近を表示しています。"
+                    : cafe.verified
+                      ? "ピンの位置は住所から求めた目安です。"
+                      : "ピンの位置は OpenStreetMap に登録された位置です。"}
                 </p>
               </>
             ) : (
@@ -184,10 +194,14 @@ function Source({ cafe }: { cafe: Cafe }) {
         ) : (
           cafe.source_name
         )}
-        {checked ? `(${checked}に確認)` : null}
+        {checked ? (cafe.verified ? `(${checked}に確認)` : `(${checked}に取得)`) : null}
       </p>
-      {cafe.is_sample ? null : (
+      {cafe.is_sample ? null : cafe.verified ? (
         <p>確認した時点の情報です。閉店・移転などで変わっている場合があります。</p>
+      ) : (
+        <p>
+          OpenStreetMap は、だれでも編集できる地図のデータです。データは © OpenStreetMap contributors(ODbL)。住所は位置から国土地理院のデータで求めた目安で、多くは町名までです。
+        </p>
       )}
     </aside>
   );
