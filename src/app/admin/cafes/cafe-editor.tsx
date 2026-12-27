@@ -4,7 +4,7 @@ import { useActionState, useState, useTransition } from "react";
 import { TextAreaField, TextField } from "@/components/ui/form-field";
 import { Notice } from "@/components/ui/notice";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { PREFECTURES, SHOP_TYPES } from "@/lib/cafes/labels";
+import { BREW_METHODS, PREFECTURES, ROAST_LEVELS, SERVICES, SHOP_TYPES } from "@/lib/cafes/labels";
 import type { CafeRow } from "@/types/database";
 import { type CafeFormState, type CafeFormValues, geocodeAddress, saveCafe } from "./actions";
 
@@ -26,6 +26,10 @@ function toValues(cafe: EditableCafe | null): CafeFormValues {
     shopTypes: cafe?.shop_types ?? [],
     description: cafe?.description ?? "",
     features: cafe?.features.join(", ") ?? "",
+    roastLevels: cafe?.roast_levels ?? [],
+    origins: cafe?.origins.join(", ") ?? "",
+    brewMethods: cafe?.brew_methods ?? [],
+    services: cafe?.services ?? [],
     businessHours: cafe?.business_hours ?? "",
     regularHoliday: cafe?.regular_holiday ?? "",
     websiteUrl: cafe?.website_url ?? "",
@@ -136,6 +140,24 @@ export function CafeEditor({ cafe, created = false }: { cafe: EditableCafe | nul
       </fieldset>
 
       <fieldset className="flex flex-col gap-6 border-t border-line pt-7">
+        <legend className="mb-4 heading-serif text-lg text-coffee">珈琲の細かい情報</legend>
+        <p className="text-xs leading-relaxed text-ink-muted">
+          取得元(公式サイト・公式オンラインショップ・掲載記事など)に書かれていることだけに印を付けます。書かれていないことは空のままにしてください。
+          検索の「珈琲で絞る」に使われます。
+        </p>
+        <ChoiceGroup legend="焙煎度" name="roastLevels" options={ROAST_LEVELS} checked={initial.roastLevels} error={fe.roastLevels} />
+        <ChoiceGroup legend="淹れ方" name="brewMethods" options={BREW_METHODS} checked={initial.brewMethods} error={fe.brewMethods} />
+        <ChoiceGroup legend="サービス" name="services" options={SERVICES} checked={initial.services} error={fe.services} />
+        <TextField
+          label="豆の産地"
+          name="origins"
+          defaultValue={initial.origins}
+          error={fe.origins}
+          hint="国名をカンマ区切りで。例:エチオピア, ブラジル, コロンビア(確かめた時点で扱っていたもの)"
+        />
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-6 border-t border-line pt-7">
         <legend className="mb-4 heading-serif text-lg text-coffee">場所</legend>
         <div className="grid gap-6 md:grid-cols-2">
           <div className="flex flex-col gap-2">
@@ -217,5 +239,34 @@ export function CafeEditor({ cafe, created = false }: { cafe: EditableCafe | nul
         <SubmitButton pendingLabel="保存しています">保存する</SubmitButton>
       </div>
     </form>
+  );
+}
+
+function ChoiceGroup({
+  legend,
+  name,
+  options,
+  checked,
+  error,
+}: {
+  legend: string;
+  name: string;
+  options: readonly { value: string; label: string }[];
+  checked: readonly string[];
+  error?: string;
+}) {
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <legend className="mb-2 text-sm tracking-[0.08em]">{legend}</legend>
+      <div className="flex flex-wrap gap-x-6 gap-y-2">
+        {options.map((o) => (
+          <label key={o.value} className="flex items-center gap-2 text-sm">
+            <input type="checkbox" name={name} value={o.value} defaultChecked={checked.includes(o.value)} className="accent-coffee" />
+            {o.label}
+          </label>
+        ))}
+      </div>
+      {error ? <p className="text-xs text-danger">{error}</p> : null}
+    </fieldset>
   );
 }

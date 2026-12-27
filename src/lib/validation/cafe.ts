@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PREFECTURES, SHOP_TYPES } from "@/lib/cafes/labels";
+import { BREW_METHODS, PREFECTURES, ROAST_LEVELS, SERVICES, SHOP_TYPES } from "@/lib/cafes/labels";
 
 const optionalText = (max: number, message: string) =>
   z
@@ -28,6 +28,9 @@ const list = (max: number, itemMax: number) =>
     .transform((v) => [...new Set(v.split(/[,、\n]/).map((t) => t.trim()).filter(Boolean))])
     .pipe(z.array(z.string().max(itemMax, `1つ${itemMax}文字以内にしてください`)).max(max, `${max}個までにしてください`));
 
+const choices = (options: readonly { value: string }[], message: string) =>
+  z.array(z.enum(options.map((o) => o.value) as [string, ...string[]], { error: message })).transform((v) => [...new Set(v)]);
+
 /** 管理画面の店舗フォーム。実在店舗は取得元の URL と確認日が必須(DB の制約と同じ規則) */
 export const cafeFormSchema = z
   .object({
@@ -48,6 +51,10 @@ export const cafeFormSchema = z
     shopTypes: z.array(z.enum(SHOP_TYPES.map((t) => t.value) as [string, ...string[]], { error: "お店の種類が正しくありません" })),
     description: z.string().trim().max(600, "紹介文は600文字以内にしてください"),
     features: list(12, 20),
+    roastLevels: choices(ROAST_LEVELS, "焙煎度が正しくありません"),
+    origins: list(30, 20),
+    brewMethods: choices(BREW_METHODS, "淹れ方が正しくありません"),
+    services: choices(SERVICES, "サービスが正しくありません"),
     businessHours: optionalText(200, "200文字以内にしてください"),
     regularHoliday: optionalText(100, "100文字以内にしてください"),
     websiteUrl: optionalUrl,
@@ -88,6 +95,10 @@ export type CafeFormField =
   | "shopTypes"
   | "description"
   | "features"
+  | "roastLevels"
+  | "origins"
+  | "brewMethods"
+  | "services"
   | "businessHours"
   | "regularHoliday"
   | "websiteUrl"

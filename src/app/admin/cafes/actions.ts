@@ -9,8 +9,11 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { type FieldErrors, toFieldErrors } from "@/lib/validation/auth";
 import { type CafeFormField, cafeFormSchema } from "@/lib/validation/cafe";
 
-export type CafeFormValues = Record<Exclude<CafeFormField, "shopTypes" | "isSample" | "verified">, string> & {
+export type CafeFormValues = Record<Exclude<CafeFormField, "shopTypes" | "roastLevels" | "brewMethods" | "services" | "isSample" | "verified">, string> & {
   shopTypes: string[];
+  roastLevels: string[];
+  brewMethods: string[];
+  services: string[];
   isSample: boolean;
   verified: boolean;
 };
@@ -34,6 +37,7 @@ const TEXT_FIELDS = [
   "longitude",
   "description",
   "features",
+  "origins",
   "businessHours",
   "regularHoliday",
   "websiteUrl",
@@ -57,6 +61,9 @@ export async function saveCafe(_prev: CafeFormState, formData: FormData): Promis
   const raw: CafeFormValues = {
     ...(Object.fromEntries(TEXT_FIELDS.map((f) => [f, String(formData.get(f) ?? "")])) as Record<(typeof TEXT_FIELDS)[number], string>),
     shopTypes: formData.getAll("shopTypes").map(String),
+    roastLevels: formData.getAll("roastLevels").map(String),
+    brewMethods: formData.getAll("brewMethods").map(String),
+    services: formData.getAll("services").map(String),
     isSample: formData.get("isSample") === "on",
     verified: formData.get("verified") === "on",
   };
@@ -79,6 +86,10 @@ export async function saveCafe(_prev: CafeFormState, formData: FormData): Promis
     shop_types: v.shopTypes,
     description: v.description,
     features: v.features,
+    roast_levels: v.roastLevels,
+    origins: v.origins,
+    brew_methods: v.brewMethods,
+    services: v.services,
     business_hours: v.businessHours,
     regular_holiday: v.regularHoliday,
     website_url: v.websiteUrl,

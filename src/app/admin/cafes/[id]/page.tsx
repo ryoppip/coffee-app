@@ -39,7 +39,7 @@ async function EditCafe({ params, searchParams }: PageProps<"/admin/cafes/[id]">
   const { data: cafe, error } = await supabase
     .from("cafes")
     .select(
-      "id, slug, name, prefecture, city, address, latitude, longitude, shop_types, description, features, business_hours, regular_holiday, website_url, instagram_url, source_name, source_url, source_checked_on, is_sample, status, verified, osm_ref",
+      "id, slug, name, prefecture, city, address, latitude, longitude, shop_types, description, features, business_hours, regular_holiday, website_url, instagram_url, source_name, source_url, source_checked_on, is_sample, status, verified, osm_ref, roast_levels, origins, brew_methods, services",
     )
     .eq("id", id)
     .maybeSingle();

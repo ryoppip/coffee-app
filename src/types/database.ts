@@ -224,6 +224,14 @@ export type CafeRow = Timestamps & {
   verified: boolean;
   /** OpenStreetMap の要素(node/123 など) */
   osm_ref: string | null;
+  /** 焙煎度(light / medium / medium_dark / dark)。取得元に書かれているものだけ */
+  roast_levels: string[];
+  /** 扱う豆の産地(国名。確認した時点のもの) */
+  origins: string[];
+  /** 淹れ方(hand_drip / espresso / siphon など) */
+  brew_methods: string[];
+  /** サービス(beans / online_shop / takeout / eat_in など) */
+  services: string[];
 };
 
 export type CafeCandidateKind = "cafe" | "coffee_shop";

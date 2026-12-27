@@ -69,12 +69,14 @@ npm install
      - `20261227000000_cafe_candidates.sql`(店舗:OpenStreetMap から集めたお店の候補。管理者だけが読み書きできる)
      - `20261227010000_cafes_verified.sql`(店舗:確認済みかどうか・OpenStreetMap の要素)
      - `20261228000000_remove_unverified_and_sample_cafes.sql`(店舗:未確認のお店とサンプルを削除)
+     - `20261228010000_cafes_coffee_details.sql`(店舗:焙煎度・豆の産地・淹れ方・サービス)
    - `supabase/seeds/01_categories.sql`(図鑑・クイズのカテゴリ)
    - `supabase/seeds/02_articles.sql`・`03_articles.sql`(図鑑記事33本と関連記事)
    - `supabase/seeds/04_courses.sql`(学習コース10・レッスン30。記事の後に実行)
    - `supabase/seeds/05_quiz.sql`(クイズ81問。記事の後に実行)
    - `supabase/seeds/06_cafes.sql`(店舗:取得元を確認した実在店舗8件)
    - `supabase/seeds/07_cafes_more.sql`(店舗:取得元を確認した実在店舗の追加20件。06 の後に実行)
+   - `supabase/seeds/08_cafes_coffee_details.sql`(店舗:取得元に書かれていた焙煎度・豆の産地・淹れ方・サービス。07 の後に実行)
    - Supabase CLI を使う場合は `supabase link` のあと `supabase db push` でも適用できます。
 3. **Authentication > URL Configuration** で次を設定します。
    - Site URL:`http://localhost:3000`(本番では Vercel の URL)

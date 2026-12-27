@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Cafe } from "@/lib/cafes/cafes";
-import { shopTypeLabel } from "@/lib/cafes/labels";
+import { BREW_METHODS, ROAST_LEVELS, SERVICES, brewLabel, inOrder, roastLabel, serviceLabel, shopTypeLabel } from "@/lib/cafes/labels";
 import { CafeFavoriteToggle } from "./favorite-toggle";
 
 export function SampleBadge() {
@@ -21,7 +21,31 @@ export function UnverifiedBadge() {
 }
 
 /** 一覧のカードに必要な項目 */
-export type CardCafe = Pick<Cafe, "id" | "slug" | "name" | "prefecture" | "city" | "shop_types" | "description" | "is_sample" | "verified">;
+export type CardCafe = Pick<
+  Cafe,
+  "id" | "slug" | "name" | "prefecture" | "city" | "shop_types" | "description" | "is_sample" | "verified" | "roast_levels" | "brew_methods" | "services"
+>;
+
+/** 焙煎度・淹れ方・サービスを1行にまとめた短い案内(取得元に書かれているものだけ) */
+export function CoffeeDetailLine({ cafe }: { cafe: Pick<Cafe, "roast_levels" | "brew_methods" | "services"> }) {
+  const roast = inOrder(ROAST_LEVELS, cafe.roast_levels).map(roastLabel);
+  const items = [
+    roast.length > 0 ? roast.join("・") : null,
+    ...inOrder(BREW_METHODS, cafe.brew_methods).map(brewLabel),
+    ...inOrder(SERVICES, cafe.services).map(serviceLabel),
+  ].filter((v): v is string => v !== null);
+  if (items.length === 0) return null;
+  return (
+    <ul className="flex flex-wrap gap-1.5" aria-label="珈琲の情報">
+      {items.slice(0, 5).map((item, i) => (
+        <li key={item} className={`rounded-full border px-2.5 py-0.5 text-[0.7rem] tracking-[0.04em] ${i === 0 && roast.length > 0 ? "border-terracotta/40 text-terracotta" : "border-line text-ink-muted"}`}>
+          {item}
+        </li>
+      ))}
+      {items.length > 5 ? <li className="px-1 py-0.5 text-[0.7rem] text-ink-muted">ほか{items.length - 5}件</li> : null}
+    </ul>
+  );
+}
 
 export function ShopTypeChips({ types }: { types: readonly string[] }) {
   if (types.length === 0) return null;
@@ -75,6 +99,7 @@ export function CafeCard({ cafe, favorite, signedIn, selected = false, mapButton
         </div>
       ) : null}
       <ShopTypeChips types={cafe.shop_types} />
+      <CoffeeDetailLine cafe={cafe} />
       {cafe.description ? <p className="line-clamp-3 text-sm leading-relaxed text-ink-muted">{cafe.description}</p> : null}
       <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs">
         <Link href={`/cafes/${cafe.slug}`} className="text-coffee underline underline-offset-4">

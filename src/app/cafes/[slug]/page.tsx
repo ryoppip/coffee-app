@@ -10,7 +10,17 @@ import { Container } from "@/components/ui/container";
 import { LoadingState } from "@/components/ui/spinner";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { type Cafe, getCafeBySlug, getFavoriteCafeIds } from "@/lib/cafes/cafes";
-import { directionsUrl, formatCheckedOn } from "@/lib/cafes/labels";
+import {
+  BREW_METHODS,
+  ROAST_LEVELS,
+  SERVICES,
+  brewLabel,
+  directionsUrl,
+  formatCheckedOn,
+  inOrder,
+  roastLabel,
+  serviceLabel,
+} from "@/lib/cafes/labels";
 import { shopSearchServices } from "@/lib/cafes/web-search";
 
 export async function generateMetadata({ params }: PageProps<"/cafes/[slug]">): Promise<Metadata> {
@@ -129,6 +139,65 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
+function DetailChips({ items }: { items: { key: string; label: string; href: string }[] }) {
+  return (
+    <ul className="flex flex-wrap gap-1.5">
+      {items.map((item) => (
+        <li key={item.key}>
+          <Link
+            href={item.href}
+            className="inline-block rounded-full border border-line px-2.5 py-0.5 text-xs text-ink-muted transition-colors hover:border-coffee hover:text-coffee"
+          >
+            {item.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** 焙煎度・淹れ方・サービス・豆の産地。押すと同じ条件のお店を探せる */
+function CoffeeRows({ cafe }: { cafe: Cafe }) {
+  const search = (key: string, value: string) => `/cafes?${new URLSearchParams({ [key]: value })}`;
+  const roast = inOrder(ROAST_LEVELS, cafe.roast_levels);
+  const brew = inOrder(BREW_METHODS, cafe.brew_methods);
+  const services = inOrder(SERVICES, cafe.services);
+  if (roast.length + brew.length + services.length + cafe.origins.length === 0) {
+    return (
+      <Row label="珈琲の情報">
+        <span className="text-ink-muted">焙煎度や豆の産地は、取得元で確かめられたものがまだないため載せていません。</span>
+      </Row>
+    );
+  }
+  return (
+    <>
+      {roast.length > 0 ? (
+        <Row label="焙煎度">
+          <DetailChips items={roast.map((v) => ({ key: v, label: roastLabel(v), href: search("roast", v) }))} />
+        </Row>
+      ) : null}
+      {brew.length > 0 ? (
+        <Row label="淹れ方">
+          <DetailChips items={brew.map((v) => ({ key: v, label: brewLabel(v), href: search("brew", v) }))} />
+        </Row>
+      ) : null}
+      {services.length > 0 ? (
+        <Row label="サービス">
+          <DetailChips items={services.map((v) => ({ key: v, label: serviceLabel(v), href: search("service", v) }))} />
+        </Row>
+      ) : null}
+      {cafe.origins.length > 0 ? (
+        <Row label="豆の産地">
+          <span className="flex flex-col gap-2">
+            <DetailChips items={cafe.origins.map((o) => ({ key: o, label: o, href: search("origin", o) }))} />
+            <span className="text-xs text-ink-muted">確かめた時点で扱っていた豆の産地です。季節によって入れ替わります。</span>
+          </span>
+        </Row>
+      ) : null}
+    </>
+  );
+}
+
 const EXTERNAL = "break-all text-coffee underline underline-offset-4";
 
 function Details({ cafe }: { cafe: Cafe }) {
@@ -149,6 +218,7 @@ function Details({ cafe }: { cafe: Cafe }) {
           </span>
         )}
       </Row>
+      <CoffeeRows cafe={cafe} />
       {cafe.features.length > 0 ? (
         <Row label="特徴">
           <ul className="flex flex-wrap gap-1.5">

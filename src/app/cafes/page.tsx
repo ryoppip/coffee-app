@@ -9,8 +9,23 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { LoadingState } from "@/components/ui/spinner";
 import { getCurrentUser } from "@/lib/auth/dal";
-import { type CafeFilters, citiesByPrefecture, filterCafes, getFavoriteCafeIds, getPublishedCafes } from "@/lib/cafes/cafes";
-import { PREFECTURES, SHOP_TYPES, isPrefecture, isShopType, shopTypeLabel } from "@/lib/cafes/labels";
+import { type CafeFilters, citiesByPrefecture, filterCafes, getFavoriteCafeIds, getPublishedCafes, originsInUse } from "@/lib/cafes/cafes";
+import {
+  BREW_METHODS,
+  PREFECTURES,
+  ROAST_LEVELS,
+  SERVICES,
+  SHOP_TYPES,
+  brewLabel,
+  isBrewMethod,
+  isPrefecture,
+  isRoastLevel,
+  isService,
+  isShopType,
+  roastLabel,
+  serviceLabel,
+  shopTypeLabel,
+} from "@/lib/cafes/labels";
 
 export const metadata: Metadata = {
   title: "カフェ・ロースター",
@@ -47,11 +62,16 @@ async function Results({ searchParams }: Pick<PageProps<"/cafes">, "searchParams
   const params = await searchParams;
   const [all, user, favoriteIds] = await Promise.all([getPublishedCafes(), getCurrentUser(), getFavoriteCafeIds()]);
   const cities = citiesByPrefecture(all);
+  const origins = originsInUse(all);
 
   const q = first(params.q);
   const prefParam = first(params.prefecture);
   const cityParam = first(params.city);
   const typeParam = first(params.type);
+  const roastParam = first(params.roast);
+  const brewParam = first(params.brew);
+  const serviceParam = first(params.service);
+  const originParam = first(params.origin);
   // 市区町村はその県と食い違わないときだけ使う(県を変えて探し直したときは県を優先する)
   const cityOf = cityParam ? PREFECTURES.find((p) => cities[p].includes(cityParam)) : undefined;
   const cityPref = cityOf && (!isPrefecture(prefParam) || prefParam === cityOf) ? cityOf : undefined;
@@ -61,9 +81,19 @@ async function Results({ searchParams }: Pick<PageProps<"/cafes">, "searchParams
     city: cityPref ? cityParam : undefined,
     type: isShopType(typeParam) ? typeParam : undefined,
     verifiedOnly: first(params.verified) === "1",
+    roast: isRoastLevel(roastParam) ? roastParam : undefined,
+    brew: isBrewMethod(brewParam) ? brewParam : undefined,
+    service: isService(serviceParam) ? serviceParam : undefined,
+    origin: originParam && origins.includes(originParam) ? originParam : undefined,
   };
   const cafes = filterCafes(all, filters);
-  const active = [q ? `「${q}」` : null, filters.city ?? filters.prefecture ?? null, filters.type ? shopTypeLabel(filters.type) : null].filter(Boolean);
+  const active = [
+    q ? `「${q}」` : null, filters.city ?? filters.prefecture ?? null, filters.type ? shopTypeLabel(filters.type) : null,
+    filters.roast ? roastLabel(filters.roast) : null,
+    filters.brew ? brewLabel(filters.brew) : null,
+    filters.service ? serviceLabel(filters.service) : null,
+    filters.origin ? `${filters.origin}の豆` : null,
+  ].filter(Boolean);
   const verifiedCount = cafes.filter((c) => !c.is_sample && c.verified).length;
   const unverifiedCount = cafes.filter((c) => !c.verified).length;
   const sampleCount = cafes.filter((c) => c.is_sample).length;
@@ -78,6 +108,9 @@ async function Results({ searchParams }: Pick<PageProps<"/cafes">, "searchParams
     description: c.description,
     is_sample: c.is_sample,
     verified: c.verified,
+    roast_levels: c.roast_levels,
+    brew_methods: c.brew_methods,
+    services: c.services,
     latitude: c.latitude,
     longitude: c.longitude,
   }));
@@ -89,6 +122,10 @@ async function Results({ searchParams }: Pick<PageProps<"/cafes">, "searchParams
     if (prefecture) sp.set("prefecture", prefecture);
     if (filters.type) sp.set("type", filters.type);
     if (filters.verifiedOnly) sp.set("verified", "1");
+    if (filters.roast) sp.set("roast", filters.roast);
+    if (filters.brew) sp.set("brew", filters.brew);
+    if (filters.service) sp.set("service", filters.service);
+    if (filters.origin) sp.set("origin", filters.origin);
     const s = sp.toString();
     return s ? `/cafes?${s}` : "/cafes";
   };
@@ -173,6 +210,25 @@ async function Results({ searchParams }: Pick<PageProps<"/cafes">, "searchParams
               </select>
             </div>
           </div>
+          <fieldset className="flex flex-col gap-3 rounded-card border border-line bg-paper/60 p-4">
+            <legend className="px-1 text-sm text-coffee">珈琲で絞る</legend>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <FilterSelect id="roast" label="焙煎度" all="焙煎度を問わない" value={filters.roast} options={ROAST_LEVELS} />
+              <FilterSelect id="brew" label="淹れ方" all="淹れ方を問わない" value={filters.brew} options={BREW_METHODS} />
+              <FilterSelect id="service" label="サービス" all="サービスを問わない" value={filters.service} options={SERVICES} />
+              {origins.length > 0 ? (
+                <FilterSelect id="origin" label="豆の産地" all="産地を問わない" value={filters.origin} options={origins.map((o) => ({ value: o, label: o }))} />
+              ) : null}
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="max-w-xl text-xs leading-relaxed text-ink-muted">
+                お店の公式サイトなどに書かれていることをもとにしています。書かれていないお店は、この条件では表示されません。
+              </p>
+              <button type="submit" className="rounded-full border border-coffee/30 px-5 py-2 text-xs tracking-[0.1em] text-coffee transition-colors hover:border-coffee">
+                この条件で探す
+              </button>
+            </div>
+          </fieldset>
           <label className="flex items-center gap-2 self-start text-sm text-ink-muted">
             <input type="checkbox" name="verified" value="1" defaultChecked={filters.verifiedOnly} className="accent-coffee" />
             確認済みのお店だけを表示する
@@ -221,7 +277,7 @@ async function Results({ searchParams }: Pick<PageProps<"/cafes">, "searchParams
               </Link>
             }
           >
-            別のことばで探すか、エリアや種類の条件を減らしてお試しください。上の「ウェブと SNS で探す」からも探せます。
+            別のことばで探すか、エリアや種類、珈琲の条件を減らしてお試しください。上の「ウェブと SNS で探す」からも探せます。
           </EmptyState>
         ) : (
           <CafeExplorer
@@ -232,6 +288,36 @@ async function Results({ searchParams }: Pick<PageProps<"/cafes">, "searchParams
           />
         )}
       </section>
+    </div>
+  );
+}
+
+function FilterSelect({
+  id,
+  label,
+  all,
+  value,
+  options,
+}: {
+  id: string;
+  label: string;
+  all: string;
+  value: string | undefined;
+  options: readonly { value: string; label: string }[];
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-xs tracking-[0.08em] text-ink-muted">
+        {label}
+      </label>
+      <select id={id} name={id} defaultValue={value ?? ""} className={SELECT}>
+        <option value="">{all}</option>
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
     </div>
   );
 }

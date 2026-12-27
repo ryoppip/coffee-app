@@ -266,6 +266,22 @@ await expectOk('anon sees published cafes only', () => as(null, async () => {
   eq((await q(`select count(*)::int n from public.cafes where id = $1`, [draftCafe])).rows[0].n, 0, 'draft hidden')
   eq((await q(`select count(*)::int n from public.cafes where id = $1`, [cafeId])).rows[0].n, 1, 'published visible')
 }))
+await expectOk('coffee details seed: evidence-based roast / brew / service / origin values', async () => {
+  const r = await q(`select
+      count(*) filter (where cardinality(roast_levels) + cardinality(brew_methods) + cardinality(services) + cardinality(origins) > 0)::int filled,
+      count(*) filter (where 'light' = any(roast_levels))::int light,
+      count(*) filter (where 'beans' = any(services))::int beans,
+      (select roast_levels from public.cafes where slug = 'fukui-coffee-watarai') fukui_roast,
+      (select brew_methods from public.cafes where slug = 'one-roaster-kakamigahara') one_brew
+    from public.cafes`)
+  eq(r.rows[0], { filled: 26, light: 5, beans: 24, fukui_roast: ['medium_dark'], one_brew: ['hand_drip', 'siphon', 'cold_brew'] }, 'details')
+})
+await expectFail('unknown roast level is rejected', () =>
+  q(`update public.cafes set roast_levels = '{extra_dark}' where slug = 'qol-coffee-honten'`))
+await expectFail('unknown service is rejected', () =>
+  q(`update public.cafes set services = '{delivery}' where slug = 'qol-coffee-honten'`))
+await expectFail('unknown brew method is rejected', () =>
+  q(`update public.cafes set brew_methods = '{moka}' where slug = 'qol-coffee-honten'`))
 await expectFail('a sample shop cannot be unverified', () =>
   q(`insert into public.cafes (slug, name, prefecture, source_name, is_sample, verified) values ('bad-unverified', 'x', '愛知県', 's', true, false)`))
 await expectFail('anon cannot insert cafes', () => as(null, () =>
