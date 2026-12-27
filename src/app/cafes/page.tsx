@@ -3,6 +3,7 @@ import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CafeExplorer, type ExplorerCafe } from "@/components/cafes/cafe-explorer";
+import { GoogleResults, readGoogleParams } from "@/components/cafes/google-results";
 import { RecommendedCafes } from "@/components/cafes/recommended-cafes";
 import { WebSearchPanel } from "@/components/cafes/web-search-panel";
 import { Container } from "@/components/ui/container";
@@ -10,6 +11,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { LoadingState } from "@/components/ui/spinner";
 import { getCurrentUser } from "@/lib/auth/dal";
+import { isGooglePlacesConfigured } from "@/lib/cafes/google-places";
 import { type CafeFilters, citiesByPrefecture, filterCafes, getFavoriteCafeIds, getPublishedCafes, originsInUse } from "@/lib/cafes/cafes";
 import {
   BREW_METHODS,
@@ -88,6 +90,11 @@ async function Results({ searchParams }: Pick<PageProps<"/cafes">, "searchParams
     origin: originParam && origins.includes(originParam) ? originParam : undefined,
   };
   const cafes = filterCafes(all, filters);
+  // Google の続きのページの目印(gp)は長いため、ほかの条件のように60文字で切らない
+  const google = readGoogleParams((key) => {
+    const v = params[key];
+    return key === "gp" ? (Array.isArray(v) ? v[0] : v) : first(v);
+  });
   const active = [
     q ? `「${q}」` : null, filters.city ?? filters.prefecture ?? null, filters.type ? shopTypeLabel(filters.type) : null,
     filters.roast ? roastLabel(filters.roast) : null,
@@ -137,9 +144,12 @@ async function Results({ searchParams }: Pick<PageProps<"/cafes">, "searchParams
         key={`${filters.city ?? filters.prefecture ?? ""}|${q ?? ""}`}
         defaultArea={filters.city ?? filters.prefecture ?? ""}
         defaultKeyword={q ?? ""}
+        googleReady={isGooglePlacesConfigured()}
       />
 
-      {active.length === 0 && !filters.verifiedOnly ? <RecommendedCafes cafes={all} favoriteIds={favoriteIds} /> : null}
+      {google ? <GoogleResults params={google} cafes={all} signedIn={Boolean(user)} /> : null}
+
+      {!google && active.length === 0 && !filters.verifiedOnly ? <RecommendedCafes cafes={all} favoriteIds={favoriteIds} /> : null}
 
       <section aria-labelledby="listed-cafes" className="flex flex-col gap-8">
         <div className="flex flex-col gap-2">
@@ -353,6 +363,9 @@ function SourcePolicy() {
       </p>
       <p>
         「ウェブと SNS で探す」は、Google・Instagram などの検索ページを開くだけの機能です。開いた先の情報は、COFFEE ROADS では確かめていません。
+      </p>
+      <p>
+        焙煎度・豆の産地・淹れ方・サービスは、お店の公式サイトなどに書かれていたものです。豆の産地は季節で入れ替わります。
       </p>
       <p>地図は OpenStreetMap を使っています。ピンの位置は目安です。</p>
     </aside>

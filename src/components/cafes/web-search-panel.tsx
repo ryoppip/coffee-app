@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState } from "react";
 import { PREFECTURES } from "@/lib/cafes/labels";
 import { SEARCH_HINTS, buildHashtag, buildQuery, webSearchServices } from "@/lib/cafes/web-search";
@@ -8,6 +9,8 @@ type Props = {
   /** 最初に入れておく地域(県または市区町村)とキーワード(カフェ検索の条件から) */
   defaultArea?: string;
   defaultKeyword?: string;
+  /** Google Places API のキーが設定されていれば、アプリの中で Google マップの結果を見られる */
+  googleReady?: boolean;
 };
 
 const INPUT =
@@ -17,7 +20,7 @@ const INPUT =
  * Google・Google マップ・Instagram・X・TikTok・YouTube で、お店を探すパネル。
  * 地域とキーワードを入れ、「＋」のことばを足して、各サービスの検索を新しいタブで開く。
  */
-export function WebSearchPanel({ defaultArea = "", defaultKeyword = "" }: Props) {
+export function WebSearchPanel({ defaultArea = "", defaultKeyword = "", googleReady = false }: Props) {
   const id = useId();
   const [area, setArea] = useState(defaultArea);
   const [keyword, setKeyword] = useState(defaultKeyword);
@@ -108,6 +111,18 @@ export function WebSearchPanel({ defaultArea = "", defaultKeyword = "" }: Props)
             {query}
           </span>
         </p>
+        {googleReady ? (
+          <Link
+            href={`/cafes?${new URLSearchParams({ g: query })}#google-results`}
+            className="self-start rounded-full bg-coffee px-6 py-2.5 text-sm tracking-[0.08em] text-ivory transition-colors hover:bg-coffee-deep"
+          >
+            Google マップの結果をここで見る
+          </Link>
+        ) : (
+          <p className="self-start rounded-full border border-dashed border-line px-5 py-2 text-xs text-ink-muted">
+            Google マップの結果をアプリの中で見る機能は準備中です
+          </p>
+        )}
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
           {services.map((s) => (
             <li key={s.id}>
