@@ -71,6 +71,7 @@ npm install
    - `supabase/seeds/04_courses.sql`(学習コース10・レッスン30。記事の後に実行)
    - `supabase/seeds/05_quiz.sql`(クイズ81問。記事の後に実行)
    - `supabase/seeds/06_cafes.sql`(店舗:サンプル8件と、取得元を確認した実在店舗8件)
+   - `supabase/seeds/07_cafes_more.sql`(店舗:取得元を確認した実在店舗の追加20件。06 の後に実行)
    - Supabase CLI を使う場合は `supabase link` のあと `supabase db push` でも適用できます。
 3. **Authentication > URL Configuration** で次を設定します。
    - Site URL:`http://localhost:3000`(本番では Vercel の URL)

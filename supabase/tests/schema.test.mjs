@@ -251,7 +251,7 @@ await expectOk('cafe seed: 8 samples and real shops across 4 prefectures, real s
       bool_and(latitude is not null) located
     from public.cafes group by is_sample order by is_sample`)
   eq(r.rows[1], { is_sample: true, n: 8, p: 4, sourced: false, no_hours: false, located: true }, 'samples')
-  eq([r.rows[0].p, r.rows[0].sourced, r.rows[0].no_hours, r.rows[0].located], [4, true, true, true], 'real shops')
+  eq([r.rows[0].n, r.rows[0].p, r.rows[0].sourced, r.rows[0].no_hours, r.rows[0].located], [28, 4, true, true, true], 'real shops')
   eq((await q(`select count(*)::int n from public.cafes where is_sample and name not like '(サンプル)%'`)).rows[0].n, 0, 'sample names')
 })
 await expectFail('real shop without a source URL is rejected', () =>

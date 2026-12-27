@@ -11,6 +11,7 @@
 --    - 説明文は取得元に書かれている事実だけを短くまとめたもの。
 --    - 緯度・経度は、国土地理院の住所検索(https://msearch.gsi.go.jp/address-search/AddressSearch)で
 --      住所から求めた目安。fukui coffee は番地まで一致しなかったため、大字(大野木)の代表点。
+--    華きりんコーヒーロースターは 2026-12-27 に公式オンラインショップで住所を確認し直した(07_cafes_more.sql)。
 --    掲載内容は公開前に運営者が最終確認すること。閉店・移転がわかったら status を draft にする。
 
 insert into public.cafes (
@@ -85,11 +86,11 @@ insert into public.cafes (
   '2015年開業のスペシャルティコーヒー豆の専門店。豆はこまめに焙煎し、店内では注文ごとに淹れています(掲載記事による)。', '{自家焙煎,豆の販売}',
   null, null, null, 'https://www.instagram.com/tastory_coffee/',
   '岐阜県観光連盟 公式ブログ(2024年3月1日掲載)', 'https://www.kankou-gifu.jp/blog/detail_327.html', '2026-12-23', false, 'published'),
-('hanakirin-coffee-roaster', 'HANAKIRIN COFFEE ROASTER(華きりんコーヒーロースター)', '岐阜県', '大垣市', '岐阜県大垣市西外側町2-46',
-  35.35812, 136.611511, '{roaster,stand}',
-  '直火焙煎の自家焙煎店。2023年12月から、テイクアウト専門のスタンドとして営業しています(掲載記事による)。', '{自家焙煎,テイクアウト専門}',
-  null, null, null, 'https://www.instagram.com/hanakirin_coffee/',
-  '岐阜県観光連盟 公式ブログ(2024年3月1日掲載)', 'https://www.kankou-gifu.jp/blog/detail_327.html', '2026-12-23', false, 'published'),
+('hanakirin-coffee-roaster', 'HANAKIRIN COFFEE ROASTER(華きりんコーヒーロースター)', '岐阜県', '大垣市', '岐阜県大垣市昼飯町411',
+  35.382729, 136.569687, '{specialty,roaster}',
+  '大垣の自家焙煎珈琲豆の専門店。スペシャルティコーヒーの豆を直火で焙煎しています。', '{自家焙煎,豆の販売}',
+  null, null, 'https://hanakirin.base.shop/', 'https://www.instagram.com/hanakirin_coffee/',
+  '華きりんコーヒーロースター 公式オンラインショップ(ABOUT)', 'https://hanakirin.base.shop/about', '2026-12-27', false, 'published'),
 ('fukui-coffee-watarai', '小さな珈琲店 fukui coffee', '三重県', '度会郡度会町', '三重県度会郡度会町大野木1371',
   34.442307, 136.635895, '{specialty,roaster}',
   'スペシャルティコーヒーの豆を使う自家焙煎のコーヒー店。豆やドリップバッグも販売しています(掲載記事による)。地図の位置は大野木地区の代表点です。', '{自家焙煎,豆の販売}',
