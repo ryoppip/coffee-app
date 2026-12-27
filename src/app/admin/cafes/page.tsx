@@ -9,6 +9,8 @@ import { LoadingState } from "@/components/ui/spinner";
 import { requireAdmin } from "@/lib/auth/dal";
 import { formatCheckedOn } from "@/lib/cafes/labels";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { SubmitButton } from "@/components/ui/submit-button";
+import { refreshCafes } from "./actions";
 
 export const metadata: Metadata = { title: "お店の管理", robots: { index: false } };
 
@@ -73,6 +75,15 @@ async function AdminCafes({ searchParams }: Pick<PageProps<"/admin/cafes">, "sea
         </div>
       </div>
       {params.deleted ? <Notice tone="success">お店を削除しました。</Notice> : null}
+      {params.refreshed ? <Notice tone="success">公開ページのお店の表示を最新にしました。</Notice> : null}
+      <form action={refreshCafes} className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-cream/60 px-5 py-4">
+        <p className="min-w-0 flex-1 text-xs leading-relaxed text-ink-muted">
+          公開ページのお店の一覧は、数時間ごとに読み直しています。SQL Editor でお店のデータを入れたあとは、このボタンですぐに反映できます(管理画面で保存したときは自動で反映されます)。
+        </p>
+        <SubmitButton pendingLabel="反映しています" variant="secondary" size="md">
+          お店の表示を最新にする
+        </SubmitButton>
+      </form>
       {params.error ? <Notice tone="error">操作を完了できませんでした。もう一度お試しください。</Notice> : null}
       <nav aria-label="お店の絞り込み" className="flex flex-wrap gap-2">
         {VIEWS.map((v) => (

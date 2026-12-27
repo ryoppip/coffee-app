@@ -75,7 +75,7 @@ async function reverse(lat, lon) {
       const j = await r.json();
       if (!j.results) return null;
       const code = j.results.muniCd.padStart(5, "0");
-      return { code, city: munis.get(code) ?? "", town: j.results.lv01Nm === "－" ? "" : j.results.lv01Nm };
+      return { code, city: munis.get(code) ?? "", town: /^[－−-]$/.test(j.results.lv01Nm) ? "" : j.results.lv01Nm };
     } catch {
       await new Promise((s) => setTimeout(s, 500));
     }

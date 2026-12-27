@@ -176,7 +176,7 @@ export async function reverseGeocode(prefecture: Prefecture, lat: number, lon: n
     const code = r.muniCd.padStart(5, "0");
     const muni = munis.get(code);
     if (!muni) return null;
-    return { city: muni.city, town: r.lv01Nm === "－" ? "" : r.lv01Nm, inPrefecture: code.startsWith(PREF_CODE[prefecture]) };
+    return { city: muni.city, town: /^[－−-]$/.test(r.lv01Nm) ? "" : r.lv01Nm, inPrefecture: code.startsWith(PREF_CODE[prefecture]) };
   } catch {
     return null;
   }

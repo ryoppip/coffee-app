@@ -161,3 +161,14 @@ export async function geocodeAddress(address: string): Promise<GeocodeResult> {
     return { ok: false, error: "住所検索に接続できませんでした。時間をおいてお試しください。" };
   }
 }
+
+/**
+ * お店の表示を最新にする(公開ページのキャッシュを破棄する)。
+ * SQL Editor でお店のデータを直接入れたあとに使う(管理画面で保存したときは自動で破棄される)。
+ */
+export async function refreshCafes(): Promise<void> {
+  const client = await adminClient();
+  if ("error" in client) redirect("/admin/cafes?error=refresh");
+  updateTag(CAFES_TAG);
+  redirect("/admin/cafes?refreshed=1");
+}
