@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { rememberQuizReturn } from "@/components/learn/back-to-quiz";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { type AnswerResult, answerQuestion, completeAttempt } from "@/app/quiz/actions";
@@ -264,14 +265,12 @@ function Feedback({ judged, question }: { judged: Judged; question: PlayQuestion
       {question.article ? (
         <p className="mt-3 text-sm">
           <Link
-            href={`/learn/articles/${question.article.slug}`}
-            target="_blank"
-            rel="noopener"
+            href={`/learn/articles/${question.article.slug}?from=quiz`}
+            onClick={rememberQuizReturn}
             className="text-coffee underline decoration-beige-deep underline-offset-4 hover:decoration-coffee"
           >
             図鑑で読む:{question.article.title}
           </Link>
-          <span className="ml-1 text-xs text-ink-muted">(新しいタブ)</span>
         </p>
       ) : null}
     </div>
@@ -407,7 +406,8 @@ function QuizResult({
                     {r ? <p className="text-sm leading-[1.95] text-ink-muted">{r.explanation}</p> : null}
                     {q.article ? (
                       <Link
-                        href={`/learn/articles/${q.article.slug}`}
+                        href={`/learn/articles/${q.article.slug}?from=quiz`}
+                        onClick={rememberQuizReturn}
                         className="self-start text-sm text-coffee underline decoration-beige-deep underline-offset-4 hover:decoration-coffee"
                       >
                         図鑑で読む:{q.article.title}

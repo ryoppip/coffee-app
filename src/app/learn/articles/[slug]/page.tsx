@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Markdown } from "@/components/content/markdown";
 import { ArticleCard } from "@/components/learn/article-card";
+import { BackToQuiz } from "@/components/learn/back-to-quiz";
 import { LevelBadge } from "@/components/learn/level-badge";
 import { MarkToggle } from "@/components/learn/mark-toggle";
 import { TagList } from "@/components/learn/tag-list";
@@ -26,15 +27,40 @@ export async function generateMetadata({ params }: PageProps<"/learn/articles/[s
   return { title: article.title, description: article.summary };
 }
 
-export default function ArticlePage({ params }: PageProps<"/learn/articles/[slug]">) {
+export default function ArticlePage({ params, searchParams }: PageProps<"/learn/articles/[slug]">) {
   return (
     <Suspense fallback={<LoadingState label="記事を読み込んでいます" />}>
-      <ArticleContent params={params} />
+      <ArticleContent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function ArticleContent({ params }: Pick<PageProps<"/learn/articles/[slug]">, "params">) {
+/** クイズの解説から来たとき(?from=quiz)だけ、クイズに戻るボタンを出す */
+async function QuizReturn({
+  searchParams,
+  position,
+}: Pick<PageProps<"/learn/articles/[slug]">, "searchParams"> & { position: "top" | "bottom" }) {
+  const { from } = await searchParams;
+  if (from !== "quiz") return null;
+  if (position === "top") {
+    return (
+      <div className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-cream/70 px-5 py-4">
+        <BackToQuiz />
+        <p className="text-xs leading-relaxed text-ink-muted">読み終えたら、答えていた問題の解説に戻れます。</p>
+      </div>
+    );
+  }
+  return (
+    <div className="flex justify-center">
+      <BackToQuiz />
+    </div>
+  );
+}
+
+async function ArticleContent({
+  params,
+  searchParams,
+}: Pick<PageProps<"/learn/articles/[slug]">, "params" | "searchParams">) {
   const { slug } = await params;
   const article = await getArticleBySlug(slug);
   if (!article) notFound();
@@ -48,6 +74,9 @@ async function ArticleContent({ params }: Pick<PageProps<"/learn/articles/[slug]
   return (
     <article className="py-14 md:py-20">
       <Container width="narrow" className="flex flex-col gap-8">
+        <Suspense fallback={null}>
+          <QuizReturn searchParams={searchParams} position="top" />
+        </Suspense>
         <nav aria-label="パンくずリスト" className="text-xs tracking-[0.1em] text-ink-muted">
           <Link href="/learn" className="hover:text-coffee">
             学ぶ
@@ -101,6 +130,9 @@ async function ArticleContent({ params }: Pick<PageProps<"/learn/articles/[slug]
 
         <Suspense fallback={null}>
           <ArticleMarks article={article} footer />
+        </Suspense>
+        <Suspense fallback={null}>
+          <QuizReturn searchParams={searchParams} position="bottom" />
         </Suspense>
       </Container>
 
