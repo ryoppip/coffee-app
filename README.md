@@ -10,6 +10,39 @@
 - 技術構成:Next.js 16(App Router)/ React 19 / TypeScript / Tailwind CSS v4 / Supabase
 - 設計・フェーズ計画:[docs/design.md](docs/design.md)
 
+## できること
+
+| 画面 | 内容 | ログイン |
+| --- | --- | --- |
+| ホーム | ブランドの紹介、コーヒーベルトの地図、おすすめ記事・学習コース、各機能への入口 | 不要 |
+| 学ぶ | コーヒー図鑑(カテゴリ・レベル・キーワードで検索)、記事詳細、学習コースとレッスン | 不要(進捗・お気に入り・学習済みは要ログイン) |
+| クイズ | 難易度・カテゴリを選んで出題、正誤と解説、結果、苦手な問題の再挑戦 | 不要(記録は要ログイン) |
+| カフェ | 愛知・岐阜・三重・静岡のカフェ・ロースターの一覧と地図、エリア・店名・種類で検索、詳細、経路 | 不要(お気に入りは要ログイン) |
+| マイページ | これまでの道のり(学んだレッスン・答えた問題・残した記録・お気に入り)、各記録の件数、最近の記録、プロフィール | 必要 |
+| 学習の記録・クイズの記録・お気に入り | コースの達成率と履歴、正答率と苦手なカテゴリ、保存した記事とお店 | 必要 |
+| テイスティングノート | 登録・編集・削除・写真、香り・酸味・苦味・甘み・コク・後味・総合の5段階評価、日付順・評価順・キーワード検索、味わいの傾向 | 必要 |
+| 抽出レシピ | 登録・編集・削除・写真、注湯ごとの記録、抽出比率の自動計算、お気に入り、複製と元のレシピとの比較、器具別の絞り込み | 必要 |
+| 焙煎ラボ | 登録・編集・削除・写真、重量減少率の自動計算、焙煎の時間軸、豆ごと・焙煎度別の表示、焙煎条件の比較(最大4件) | 必要 |
+| 管理画面 | 図鑑記事・店舗の追加・編集・公開(`role = 'admin'` のユーザーだけ) | 管理者 |
+
+個人の記録は Supabase の RLS で本人だけが読み書きできます。スマートフォンでは画面下部に固定のナビゲーションが表示されます。
+
+## ディレクトリ構成
+
+```
+src/
+  app/              画面(App Router)。learn・quiz・cafes・mypage・admin・(auth)
+  components/       画面の部品(brand・layout・home・learn・quiz・cafes・records・ui)
+  lib/              データの取得と計算(auth・content・learning・quiz・cafes・records・mypage・validation・supabase)
+  types/database.ts DB の型
+  proxy.ts          セッションの更新(Next.js 16 の proxy)
+supabase/
+  migrations/       テーブル・RLS・ストレージの SQL
+  seeds/            図鑑・コース・クイズ・店舗の初期データ
+  tests/            マイグレーションと RLS のテスト
+docs/design.md      設計・DB・フェーズ計画
+```
+
 ## 環境構築
 
 ### 1. 必要なもの
@@ -88,8 +121,8 @@ http://localhost:3000 を開きます。
 ### 管理者にする
 
 記事などのコンテンツ編集は `role = 'admin'` のユーザーだけが行えます。SQL Editor で設定します。
-管理者になると、マイページから **コンテンツ管理**(`/admin/articles`)を開き、図鑑記事の追加・編集・公開・削除ができます。
-コースとレッスンの編集画面はまだありません(SQL で編集してください)。
+管理者になると、マイページの **管理画面** から図鑑記事(`/admin/articles`)と店舗(`/admin/cafes`)の追加・編集・公開・削除ができます。
+コース・レッスン・クイズの問題の編集画面はまだありません(SQL で編集してください)。
 
 ```sql
 update public.profiles set role = 'admin'
@@ -112,6 +145,22 @@ where id = (select id from auth.users where email = 'you@example.com');
 1. Vercel で GitHub リポジトリをインポートします。
 2. 上記の環境変数を Vercel の Environment Variables に設定します(`NEXT_PUBLIC_SITE_URL` は本番 URL)。
 3. Supabase の Redirect URLs に本番の `/auth/callback` を追加します。
+
+### 本番公開前のチェックリスト
+
+- [ ] Supabase の **Confirm email** をオンに戻す
+- [ ] **SMTP Settings** で独自 SMTP(Resend など)を設定する
+- [ ] 動作確認用のテストアカウントを削除する(**Authentication > Users**)
+- [ ] 管理者アカウントで、記事・店舗の管理画面を確認する
+- [ ] 実在店舗の情報(店名・住所・取得元)を最終確認する
+- [ ] Vercel の環境変数と、Supabase の Site URL・Redirect URLs を本番の URL にする
+- [ ] `npm run build` が通ることを確認する
+
+## まだできていないこと
+
+- コース・レッスン・クイズの問題の管理画面(SQL で編集)
+- 焙煎の温度変化のグラフ(`roasting_curve_points` テーブルは用意済み)
+- 好みに合う豆の提案、生豆・在庫・販売の管理、出店記録などの将来機能(設計書の「将来の拡張」を参照)
 
 ## 写真について
 
