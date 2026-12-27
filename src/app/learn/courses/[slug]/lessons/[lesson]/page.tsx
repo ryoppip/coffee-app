@@ -53,7 +53,7 @@ async function LessonContent({ params }: Pick<Props, "params">) {
 
       <header className="flex flex-col gap-4">
         <p className="eyebrow text-sm">
-          Lesson {index + 1} / {course.lessons.length}
+          レッスン {index + 1} / {course.lessons.length}
         </p>
         <h1 className="heading-serif text-2xl leading-[1.7] text-coffee md:text-[1.8rem]">{lesson.title}</h1>
         {lesson.summary ? <p className="text-[0.95rem] leading-loose text-ink-muted">{lesson.summary}</p> : null}

@@ -83,7 +83,7 @@ async function MyPageContent() {
         <h2 id="records-heading" className="heading-serif text-xl text-coffee">
           あなたの記録
         </h2>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
           <RecordCard href="/mypage/learning" tag="学ぶ" title="学習の記録" summary={<LearningFigure s={summary} />}>
             コースの達成率、学習履歴、学習済みの記事を確認できます。
           </RecordCard>
@@ -173,11 +173,11 @@ function Figure({ value, unit, extra, extraUnit, note }: { value: string; unit?:
   return (
     <div className="flex flex-col gap-1">
       <p className="flex items-baseline gap-1.5">
-        <span className="font-display text-4xl leading-none text-coffee">{value}</span>
+        <span className="font-display text-3xl leading-none text-coffee sm:text-4xl">{value}</span>
         {unit ? <span className="text-xs text-ink-muted">{unit}</span> : null}
         {extra ? (
           <>
-            <span className="font-display ml-3 text-4xl leading-none text-coffee">{extra}</span>
+            <span className="font-display ml-2 text-3xl leading-none text-coffee sm:ml-3 sm:text-4xl">{extra}</span>
             <span className="text-xs text-ink-muted">{extraUnit}</span>
           </>
         ) : null}
@@ -197,22 +197,36 @@ function LearningFigure({ s }: { s: MyPageSummary }) {
   );
 }
 
+/** 狭い画面で使う短い見出し(2列に並べても1行に収まるように) */
+const SHORT_TITLE: Record<string, string> = {
+  学習の記録: "学習",
+  クイズの記録: "クイズ",
+  テイスティングノート: "テイスティング",
+  抽出レシピ: "レシピ",
+  焙煎ラボ: "焙煎",
+};
+
 function RecordCard({ href, tag, title, summary, children }: { href: string; tag: string; title: string; summary: ReactNode; children: ReactNode }) {
+  const short = SHORT_TITLE[title] ?? title;
   return (
     <li>
       <Link
         href={href}
-        className="group flex h-full flex-col gap-4 rounded-card border border-line bg-paper p-6 transition-colors duration-500 hover:border-beige-deep"
+        className="group flex h-full flex-col gap-3 rounded-card border border-line bg-paper p-4 transition-colors duration-500 hover:border-beige-deep sm:gap-4 sm:p-6"
       >
-        <div className="flex items-center justify-between gap-3">
-          <p className="eyebrow text-sm">{tag}</p>
-          <span aria-hidden="true" className="text-coffee-soft transition-transform duration-500 group-hover:translate-x-1">
+        <p className="eyebrow hidden text-sm sm:inline-flex">{tag}</p>
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="heading-serif text-[0.85rem] whitespace-nowrap text-coffee min-[380px]:text-[0.95rem] sm:text-lg">
+            <span className="sm:hidden">{short}</span>
+            <span className="hidden sm:inline">{title}</span>
+          </h3>
+          <span aria-hidden="true" className="hidden text-coffee-soft transition-transform duration-500 group-hover:translate-x-1 min-[380px]:inline">
             →
           </span>
         </div>
-        <h3 className="heading-serif text-lg text-coffee">{title}</h3>
         {summary}
-        <p className="mt-auto border-t border-line pt-3 text-sm leading-relaxed text-ink-muted">{children}</p>
+        {/* 狭い画面では数字を一目で見られるよう、説明は省く */}
+        <p className="mt-auto hidden border-t border-line pt-3 text-sm leading-relaxed text-ink-muted sm:block">{children}</p>
       </Link>
     </li>
   );
