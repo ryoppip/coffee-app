@@ -45,7 +45,12 @@ async function AdminCafes({ searchParams }: Pick<PageProps<"/admin/cafes">, "sea
           title="お店"
           description={`全${cafes.length}件(実在 ${real}件・サンプル ${cafes.length - real}件、下書きを含む)`}
         />
-        <ButtonLink href="/admin/cafes/new">お店を登録する</ButtonLink>
+        <div className="flex flex-wrap gap-3">
+          <ButtonLink href="/admin/cafes/candidates" variant="secondary">
+            候補を探す(OpenStreetMap)
+          </ButtonLink>
+          <ButtonLink href="/admin/cafes/new">お店を登録する</ButtonLink>
+        </div>
       </div>
       {params.deleted ? <Notice tone="success">お店を削除しました。</Notice> : null}
       {params.error ? <Notice tone="error">操作を完了できませんでした。もう一度お試しください。</Notice> : null}

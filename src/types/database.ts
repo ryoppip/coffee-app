@@ -222,6 +222,30 @@ export type CafeRow = Timestamps & {
   status: ContentStatus;
 };
 
+export type CafeCandidateKind = "cafe" | "coffee_shop";
+export type CafeCandidateStatus = "new" | "drafted" | "dismissed";
+
+/** OpenStreetMap から集めたお店の候補(管理者のみ) */
+export type CafeCandidateRow = Timestamps & {
+  id: string;
+  osm_type: "node" | "way" | "relation";
+  osm_id: number;
+  name: string;
+  prefecture: Prefecture;
+  city: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+  kind: CafeCandidateKind;
+  website_url: string | null;
+  instagram_url: string | null;
+  /** OpenStreetMap のタグ(キーも値も文字列) */
+  tags: Record<string, string>;
+  status: CafeCandidateStatus;
+  cafe_id: string | null;
+  fetched_at: string;
+};
+
 export type UserFavoriteCafeRow = {
   user_id: string;
   cafe_id: string;
@@ -417,6 +441,12 @@ export type Database = {
         ]
       >;
       cafes: Table<CafeRow, "slug" | "name" | "prefecture" | "source_name", Meta>;
+      cafe_candidates: Table<
+        CafeCandidateRow,
+        "osm_type" | "osm_id" | "name" | "prefecture" | "latitude" | "longitude" | "kind",
+        Meta,
+        [Relationship<"cafe_candidates_cafe_id_fkey", "cafe_id", "cafes">]
+      >;
       user_favorite_cafes: Table<
         UserFavoriteCafeRow,
         "cafe_id",

@@ -4,6 +4,7 @@ import { Container } from "@/components/ui/container";
 const LINKS = [
   { href: "/admin/articles", label: "図鑑の記事" },
   { href: "/admin/cafes", label: "お店" },
+  { href: "/admin/cafes/candidates", label: "お店の候補" },
 ] as const;
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

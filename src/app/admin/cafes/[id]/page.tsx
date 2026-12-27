@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ConfirmSubmitButton } from "@/components/ui/confirm-submit-button";
+import { Notice } from "@/components/ui/notice";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { LoadingState } from "@/components/ui/spinner";
 import { requireAdmin } from "@/lib/auth/dal";
@@ -31,7 +32,7 @@ async function EditCafe({ params, searchParams }: PageProps<"/admin/cafes/[id]">
   const { id } = await params;
   await requireAdmin(`/admin/cafes/${id}`);
   if (!UUID.test(id)) notFound();
-  const { created } = await searchParams;
+  const { created, from } = await searchParams;
 
   const supabase = await createSupabaseServerClient();
   if (!supabase) notFound();
@@ -55,6 +56,12 @@ async function EditCafe({ params, searchParams }: PageProps<"/admin/cafes/[id]">
           </Link>
         ) : null}
       </div>
+      {from === "candidate" ? (
+        <Notice title="OpenStreetMap の候補から下書きを作りました">
+          公開する前に、公式サイトや SNS で営業していることと住所を確かめてください。確かめたページの URL と確認日を「取得元」に入れ、
+          お店の種類と説明を書いてから「公開」にします。地図の位置は OpenStreetMap のものです。
+        </Notice>
+      ) : null}
       <CafeEditor cafe={cafe} created={created === "1"} />
       <form action={deleteCafe} className="flex flex-col items-start gap-3 border-t border-line pt-8">
         <input type="hidden" name="id" value={cafe.id} />

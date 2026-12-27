@@ -303,6 +303,26 @@ await expectOk('user-photos bucket limits size and type', async () => {
   eq(r.rows[0].n, 5242880, 'size')
 })
 
+// --- cafe candidates (admin only) ---
+await expectOk('admin saves an OpenStreetMap candidate', () => as(A, async () => {
+  await q(`insert into public.cafe_candidates (osm_type, osm_id, name, prefecture, latitude, longitude, kind)
+    values ('node', 123, '候補の店', '愛知県', 35.1, 136.9, 'cafe')`)
+  eq((await q(`select count(*)::int n from public.cafe_candidates`)).rows[0].n, 1, 'candidate')
+}))
+await expectFail('same OpenStreetMap element is stored once', () => as(A, () =>
+  q(`insert into public.cafe_candidates (osm_type, osm_id, name, prefecture, latitude, longitude, kind)
+    values ('node', 123, '同じ店', '愛知県', 35.1, 136.9, 'cafe')`)))
+await expectFail('candidate kind is validated', () => as(A, () =>
+  q(`insert into public.cafe_candidates (osm_type, osm_id, name, prefecture, latitude, longitude, kind)
+    values ('node', 124, 'x', '愛知県', 35.1, 136.9, 'bar')`)))
+await expectOk('non-admin and anon cannot see candidates', async () => {
+  await as(B, async () => eq((await q(`select * from public.cafe_candidates`)).rows.length, 0, 'B'))
+  await as(null, async () => eq((await q(`select * from public.cafe_candidates`)).rows.length, 0, 'anon'))
+})
+await expectFail('non-admin cannot add candidates', () => as(B, () =>
+  q(`insert into public.cafe_candidates (osm_type, osm_id, name, prefecture, latitude, longitude, kind)
+    values ('node', 125, 'x', '愛知県', 35.1, 136.9, 'cafe')`)))
+
 // --- storage ---
 await expectOk('A uploads into own folder', () => as(A, () =>
   q(`insert into storage.objects (bucket_id, name) values ('user-photos', $1)`, [`${A}/note.jpg`])))
