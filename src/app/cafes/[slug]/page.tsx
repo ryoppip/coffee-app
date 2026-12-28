@@ -139,26 +139,20 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-function DetailChips({ items }: { items: { key: string; label: string; href: string }[] }) {
+function DetailChips({ items }: { items: { key: string; label: string }[] }) {
   return (
     <ul className="flex flex-wrap gap-1.5">
       {items.map((item) => (
-        <li key={item.key}>
-          <Link
-            href={item.href}
-            className="inline-block rounded-full border border-line px-2.5 py-0.5 text-xs text-ink-muted transition-colors hover:border-coffee hover:text-coffee"
-          >
-            {item.label}
-          </Link>
+        <li key={item.key} className="rounded-full border border-line px-2.5 py-0.5 text-xs text-ink-muted">
+          {item.label}
         </li>
       ))}
     </ul>
   );
 }
 
-/** 焙煎度・淹れ方・サービス・豆の産地。押すと同じ条件のお店を探せる */
+/** 焙煎度・淹れ方・サービス・豆の産地 */
 function CoffeeRows({ cafe }: { cafe: Cafe }) {
-  const search = (key: string, value: string) => `/cafes?${new URLSearchParams({ [key]: value })}`;
   const roast = inOrder(ROAST_LEVELS, cafe.roast_levels);
   const brew = inOrder(BREW_METHODS, cafe.brew_methods);
   const services = inOrder(SERVICES, cafe.services);
@@ -173,23 +167,23 @@ function CoffeeRows({ cafe }: { cafe: Cafe }) {
     <>
       {roast.length > 0 ? (
         <Row label="焙煎度">
-          <DetailChips items={roast.map((v) => ({ key: v, label: roastLabel(v), href: search("roast", v) }))} />
+          <DetailChips items={roast.map((v) => ({ key: v, label: roastLabel(v) }))} />
         </Row>
       ) : null}
       {brew.length > 0 ? (
         <Row label="淹れ方">
-          <DetailChips items={brew.map((v) => ({ key: v, label: brewLabel(v), href: search("brew", v) }))} />
+          <DetailChips items={brew.map((v) => ({ key: v, label: brewLabel(v) }))} />
         </Row>
       ) : null}
       {services.length > 0 ? (
         <Row label="サービス">
-          <DetailChips items={services.map((v) => ({ key: v, label: serviceLabel(v), href: search("service", v) }))} />
+          <DetailChips items={services.map((v) => ({ key: v, label: serviceLabel(v) }))} />
         </Row>
       ) : null}
       {cafe.origins.length > 0 ? (
         <Row label="豆の産地">
           <span className="flex flex-col gap-2">
-            <DetailChips items={cafe.origins.map((o) => ({ key: o, label: o, href: search("origin", o) }))} />
+            <DetailChips items={cafe.origins.map((o) => ({ key: o, label: o }))} />
             <span className="text-xs text-ink-muted">確かめた時点で扱っていた豆の産地です。季節によって入れ替わります。</span>
           </span>
         </Row>

@@ -5,8 +5,8 @@ import { cache } from "react";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { createSupabasePublicClient } from "@/lib/supabase/public";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { CafeRow, Prefecture } from "@/types/database";
-import { type BrewMethod, PREFECTURES, type RoastLevel, type Service, type ShopType } from "./labels";
+import type { CafeRow } from "@/types/database";
+import { PREFECTURES } from "./labels";
 
 /** 店舗データのキャッシュタグ。管理画面で更新したら updateTag で破棄する。 */
 export const CAFES_TAG = "cafes";
@@ -98,57 +98,6 @@ export async function getPublishedCafes(): Promise<Cafe[]> {
 export async function getCafeBySlug(slug: string): Promise<Cafe | null> {
   const cafes = await getPublishedCafes();
   return cafes.find((c) => c.slug === slug) ?? null;
-}
-
-export type CafeFilters = {
-  q?: string;
-  prefecture?: Prefecture;
-  city?: string;
-  type?: ShopType;
-  verifiedOnly?: boolean;
-  roast?: RoastLevel;
-  brew?: BrewMethod;
-  service?: Service;
-  origin?: string;
-};
-
-function normalize(text: string): string {
-  return text.normalize("NFKC").toLowerCase();
-}
-
-/** 店名・住所・説明・特徴のキーワード(空白区切りで AND)と、エリア・種別で絞り込む */
-export function filterCafes(cafes: readonly Cafe[], filters: CafeFilters): Cafe[] {
-  const words = filters.q ? normalize(filters.q).split(/\s+/).filter(Boolean).slice(0, 5) : [];
-  return cafes.filter((c) => {
-    if (filters.verifiedOnly && !c.verified) return false;
-    if (filters.prefecture && c.prefecture !== filters.prefecture) return false;
-    if (filters.city && c.city !== filters.city) return false;
-    if (filters.type && !c.shop_types.includes(filters.type)) return false;
-    if (filters.roast && !c.roast_levels.includes(filters.roast)) return false;
-    if (filters.brew && !c.brew_methods.includes(filters.brew)) return false;
-    if (filters.service && !c.services.includes(filters.service)) return false;
-    if (filters.origin && !c.origins.includes(filters.origin)) return false;
-    if (words.length) {
-      const haystack = normalize([c.name, c.prefecture, c.city, c.address, c.description, ...c.features, ...c.origins].join(" "));
-      if (!words.every((w) => haystack.includes(w))) return false;
-    }
-    return true;
-  });
-}
-
-/** 登録のある豆の産地(多い順) */
-export function originsInUse(cafes: readonly Cafe[]): string[] {
-  const counts = new Map<string, number>();
-  for (const c of cafes) for (const o of c.origins) counts.set(o, (counts.get(o) ?? 0) + 1);
-  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ja")).map(([o]) => o);
-}
-
-/** 県ごとの市区町村(登録のある市区町村だけ) */
-export function citiesByPrefecture(cafes: readonly Cafe[]): Record<Prefecture, string[]> {
-  const result = Object.fromEntries(PREFECTURES.map((p) => [p, [] as string[]])) as Record<Prefecture, string[]>;
-  for (const c of cafes) if (c.city && !result[c.prefecture].includes(c.city)) result[c.prefecture].push(c.city);
-  for (const p of PREFECTURES) result[p].sort((a, b) => a.localeCompare(b, "ja"));
-  return result;
 }
 
 /**

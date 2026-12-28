@@ -143,7 +143,7 @@ export function CafeEditor({ cafe, created = false }: { cafe: EditableCafe | nul
         <legend className="mb-4 heading-serif text-lg text-coffee">珈琲の細かい情報</legend>
         <p className="text-xs leading-relaxed text-ink-muted">
           取得元(公式サイト・公式オンラインショップ・掲載記事など)に書かれていることだけに印を付けます。書かれていないことは空のままにしてください。
-          検索の「珈琲で絞る」に使われます。
+          お店のページに表示され、「あなたに合いそうなお店」と Google マップの結果に重ねる情報に使われます。
         </p>
         <ChoiceGroup legend="焙煎度" name="roastLevels" options={ROAST_LEVELS} checked={initial.roastLevels} error={fe.roastLevels} />
         <ChoiceGroup legend="淹れ方" name="brewMethods" options={BREW_METHODS} checked={initial.brewMethods} error={fe.brewMethods} />
